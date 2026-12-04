@@ -11,18 +11,27 @@
   "roi_volume_ml": 1316.608,
   "roi_mass_g": 1423.515512516406,
   "opengate": {
-    "mean_dose_rate_gy_s": 3.2072808601364305e-06,
+    "mean_dose_rate_gy_s": 2.991997933122467e-06,
     "simulation_mode": "vrt",
     "opengate": {
-      "version": "10.1.1",
-      "commit": "2833600ed",
+      "version": "10.1.2",
+      "commit": "944dd0aea",
       "dirty": false
     },
     "bremsstrahlung": true,
-    "uncertainty_min_fraction": 0.00014996765966170762,
-    "uncertainty_max_fraction": 0.021486755236591267,
-    "uncertainty_estimate_fraction": 0.00042417259636203544,
-    "mean_voxel_uncertainty_fraction": 0.021486755236591267
+    "database": "icrp107",
+    "min_line_energy_keV": 1.0,
+    "voxel_navigation": "auto",
+    "table_density": "radot_density_table.txt",
+    "table_density_sha256": "e3276b7f733c338274e94cdb511a35fed174a728b362bdb7d1095bc243b5b97b",
+    "density_tolerance_gcm3": 0.005,
+    "table_mat": "opengate default",
+    "geant4": "geant4-11-04-patch-03 [MT]",
+    "radionuclide_data": "0.1.1",
+    "uncertainty_min_fraction": 0.00015490311159147843,
+    "uncertainty_max_fraction": 0.02219375757944024,
+    "uncertainty_estimate_fraction": 0.00043813216505927255,
+    "mean_voxel_uncertainty_fraction": 0.02219375757944024
   },
   "cross_doses": [
     {
@@ -33,10 +42,10 @@
       "target_mass_g": 161.49653807884408,
       "min_distance_to_source_mm": 14.966629981994629,
       "opengate": {
-        "mean_dose_rate_gy_s": 6.802968424615304e-10,
-        "uncertainty_min_fraction": 0.0021505223530766653,
-        "uncertainty_max_fraction": 0.09880194444235489,
-        "uncertainty_estimate_fraction": 0.006109774078820656
+        "mean_dose_rate_gy_s": 6.085969090340633e-10,
+        "uncertainty_min_fraction": 0.0022435021712259285,
+        "uncertainty_max_fraction": 0.10289001723353121,
+        "uncertainty_estimate_fraction": 0.006373908280696714
       }
     },
     {
@@ -47,10 +56,10 @@
       "target_mass_g": 165.00021419346047,
       "min_distance_to_source_mm": 91.38927459716797,
       "opengate": {
-        "mean_dose_rate_gy_s": 6.980504012030129e-11,
-        "uncertainty_min_fraction": 0.006287806732314857,
-        "uncertainty_max_fraction": 0.27968083660134574,
-        "uncertainty_estimate_fraction": 0.018112697973313188
+        "mean_dose_rate_gy_s": 6.517204703028377e-11,
+        "uncertainty_min_fraction": 0.006511067003806841,
+        "uncertainty_max_fraction": 0.28915742506548736,
+        "uncertainty_estimate_fraction": 0.01875582299569812
       }
     },
     {
@@ -61,10 +70,10 @@
       "target_mass_g": 188.06115240501404,
       "min_distance_to_source_mm": 62.60990524291992,
       "opengate": {
-        "mean_dose_rate_gy_s": 8.976110017550268e-11,
-        "uncertainty_min_fraction": 0.005084602880153467,
-        "uncertainty_max_fraction": 0.24519159766665055,
-        "uncertainty_estimate_fraction": 0.015504773452404044
+        "mean_dose_rate_gy_s": 7.943812762011112e-11,
+        "uncertainty_min_fraction": 0.0052441554472470705,
+        "uncertainty_max_fraction": 0.25244446428844375,
+        "uncertainty_estimate_fraction": 0.0159913063165618
       }
     },
     {
@@ -75,10 +84,10 @@
       "target_mass_g": 88.86203043824912,
       "min_distance_to_source_mm": 16.492422103881836,
       "opengate": {
-        "mean_dose_rate_gy_s": 3.544468963916109e-10,
-        "uncertainty_min_fraction": 0.003753817535666305,
-        "uncertainty_max_fraction": 0.13124741859659583,
-        "uncertainty_estimate_fraction": 0.00912397694342719
+        "mean_dose_rate_gy_s": 3.0883445696161633e-10,
+        "uncertainty_min_fraction": 0.0039177512778542116,
+        "uncertainty_max_fraction": 0.13731530685266324,
+        "uncertainty_estimate_fraction": 0.009522432015202819
       }
     },
     {
@@ -89,10 +98,10 @@
       "target_mass_g": 5.0102898493633266,
       "min_distance_to_source_mm": 4.0,
       "opengate": {
-        "mean_dose_rate_gy_s": 1.7275886304704084e-08,
-        "uncertainty_min_fraction": 0.032950771218791995,
-        "uncertainty_max_fraction": 0.10173510017166447,
-        "uncertainty_estimate_fraction": 0.09319885441321656
+        "mean_dose_rate_gy_s": 1.610336519291145e-08,
+        "uncertainty_min_fraction": 0.03417289975874729,
+        "uncertainty_max_fraction": 0.10452316760738081,
+        "uncertainty_estimate_fraction": 0.09665555169264882
       }
     },
     {
@@ -103,10 +112,10 @@
       "target_mass_g": 7.232762135251045,
       "min_distance_to_source_mm": 53.06599807739258,
       "opengate": {
-        "mean_dose_rate_gy_s": 1.8723561430518602e-10,
-        "uncertainty_min_fraction": 0.01720395449225745,
-        "uncertainty_max_fraction": 0.17595248078938167,
-        "uncertainty_estimate_fraction": 0.03012939108197114
+        "mean_dose_rate_gy_s": 1.6387570786763555e-10,
+        "uncertainty_min_fraction": 0.018418444558368413,
+        "uncertainty_max_fraction": 0.18735260678324997,
+        "uncertainty_estimate_fraction": 0.03225633497845733
       }
     },
     {
@@ -117,10 +126,10 @@
       "target_mass_g": 175.92387589797175,
       "min_distance_to_source_mm": 4.0,
       "opengate": {
-        "mean_dose_rate_gy_s": 1.182567794657512e-08,
-        "uncertainty_min_fraction": 0.009488963384858115,
-        "uncertainty_max_fraction": 0.1235245369855779,
-        "uncertainty_estimate_fraction": 0.02683884104893794
+        "mean_dose_rate_gy_s": 1.0533734260672527e-08,
+        "uncertainty_min_fraction": 0.011819292124849567,
+        "uncertainty_max_fraction": 0.1384893909333244,
+        "uncertainty_estimate_fraction": 0.033430006399915294
       }
     },
     {
@@ -131,10 +140,10 @@
       "target_mass_g": 689.3961818989854,
       "min_distance_to_source_mm": 4.0,
       "opengate": {
-        "mean_dose_rate_gy_s": 1.6054108897763684e-09,
-        "uncertainty_min_fraction": 0.008285192133686229,
-        "uncertainty_max_fraction": 0.12507736693664506,
-        "uncertainty_estimate_fraction": 0.02343406205347381
+        "mean_dose_rate_gy_s": 1.3839239405127201e-09,
+        "uncertainty_min_fraction": 0.00889350435374705,
+        "uncertainty_max_fraction": 0.13193896295602847,
+        "uncertainty_estimate_fraction": 0.02515462994976159
       }
     }
   ]

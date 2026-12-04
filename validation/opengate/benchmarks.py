@@ -118,6 +118,12 @@ CROSS_TARGETS = {
     "Heart": ["Heart wall", "Heart contents (blood)"],
 }
 
+# Organ uncertainty estimated from the voxel maps vs measured with the batches (batch_uncertainty.py).
+# Liver (electrons): within 2 standard deviations of the measurement. Cross-dose organs (photons): the photon
+# model (mean organ chord) underestimates, by up to about 40 % in the kidneys; the ratio estimate / measured
+# is asserted in this range.
+PHOTON_UNCERTAINTY_RATIO_RANGE = (0.5, 1.2)
+
 H2018_NOTE = "t = T<sub>eff</sub> / 2: same as Madsen 2018 by construction"
 AC225_PARENT_NOTE = "parent only; GATE tracks the full decay chain"
 
@@ -126,9 +132,10 @@ CASES: List[Case] = [
     Case("Lu177", "madsen2018", (0, 5)),
     Case("Lu177", "hanscheid2017", (0, 15), "assumes density 1 g/mL and a fixed 0.125 factor"),
     Case("Lu177", "hanscheid2018", (0, 5), H2018_NOTE),
-    Case("Lu177", "ldm", (0, 1)),
+    # LDM: the expected physical term ± 1.5 % (reference systematic about 1 %, opengate dd_003, and statistics)
+    Case("Lu177", "ldm", (2.5, 5.5), "LDM ignores the photon self-dose (4 % of the GATE liver dose)"),
     Case("Y90", "madsen2018", (0, 10)),
-    Case("Y90", "ldm", (0, 5), "edge effect: β range ~11 mm"),
+    Case("Y90", "ldm", (3, 8), "β escape at the liver edge (range up to 11 mm)"),
     Case("I131", "madsen2018", (0, 5)),
     Case("I131", "ldm", (15, 35), "LDM ignores the 364 keV photon self-dose (expected)"),
     Case("Ac225", "madsen2018", None, AC225_PARENT_NOTE),

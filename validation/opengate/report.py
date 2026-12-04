@@ -70,7 +70,9 @@ def render(rows):
         f"Liver volume {float(bench['roi_volume_ml']):.0f} mL, mass {float(bench['roi_mass_g']):.0f} g "
         f"(from CT density).",
         "- **Activity**: uniform in the liver, 1 MBq at t = 0.",
-        "- **OpenGATE**: mean dose rate in the organ at t = 0 (mass-weighted, CT density), integrated with a mono-exponential "
+        "- **OpenGATE**: `opengate_dose_rate` (VRT: electron and photon runs, bremsstrahlung included), ICRP 107 decay data "
+        "as radot (lines ≥ 1 keV), the voxel densities of radot (1 + HU/1000, `p142/radot_density_table.txt`): GATE and "
+        "radot use the same organ mass. Mean dose rate in the organ at t = 0 (mass-weighted), integrated with a mono-exponential "
         "clearance of effective half-life T<sub>eff</sub>: "
         "D = Ḋ(0) · T<sub>eff</sub> / ln 2.",
         "- **radot**: same activity, same organ mass and the same T<sub>eff</sub>. "
@@ -83,7 +85,9 @@ def render(rows):
         f"{100 * organs['Liver']['estimated_uncertainty_fraction']:.2f} % estimated, right kidney "
         f"{100 * organs['Kidney_R']['measured_uncertainty_fraction']:.2f} % vs "
         f"{100 * organs['Kidney_R']['estimated_uncertainty_fraction']:.2f} %; "
-        f"for the {len(organs)} organs, the estimate is {min(ratios):.1f} to {max(ratios):.1f} times the measured value.",
+        f"for the {len(organs)} organs, the estimate is {min(ratios):.2f} to {max(ratios):.2f} times the measured value. "
+        "The photon model underestimates the uncertainty of the cross-doses (by up to about 40 % in the kidneys); "
+        "the test asserts the ratio, not the 2σ agreement, for those organs.",
         "- **Difference**: (radot − GATE) / GATE.",
         "- **Expected**: acceptance range for |difference| asserted in `validation/opengate/test_opengate.py`.",
         "",

@@ -103,7 +103,8 @@ def process_single_benchmark(config_path: Path, p142_dir: Path, data_dir: Path) 
         with open(version_path) as f:
             opengate_dict["opengate"] = json.load(f)
     # Written by create_campaigns.py: how the reference was made
-    for key in ("bremsstrahlung", "database", "min_line_energy_keV", "voxel_navigation", "geant4", "radionuclide_data"):
+    for key in ("bremsstrahlung", "database", "min_line_energy_keV", "voxel_navigation", "table_density",
+                "table_density_sha256", "density_tolerance_gcm3", "table_mat", "geant4", "radionuclide_data"):
         if key in reference:
             opengate_dict[key] = reference[key]
     if gate_unc_path and gate_unc_path.exists():
