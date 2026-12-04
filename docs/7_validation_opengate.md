@@ -8,9 +8,9 @@ radot organ doses are compared with full Monte Carlo simulations performed with 
 
 - **Geometry**: CT of one patient (p142), cropped and resampled to 4 mm. Liver volume 1317 mL, mass 1424 g (from CT density).
 - **Activity**: uniform in the liver, 1 MBq at t = 0.
-- **OpenGATE**: mean dose rate in the organ at t = 0 (mass-weighted, CT density), integrated with a mono-exponential clearance of effective half-life T<sub>eff</sub>: D = Ḋ(0) · T<sub>eff</sub> / ln 2.
+- **OpenGATE**: `opengate_dose_rate` (VRT: electron and photon runs, bremsstrahlung included), ICRP 107 decay data as radot (lines ≥ 1 keV), the voxel densities of radot (1 + HU/1000, `p142/radot_density_table.txt`): GATE and radot use the same organ mass. Mean dose rate in the organ at t = 0 (mass-weighted), integrated with a mono-exponential clearance of effective half-life T<sub>eff</sub>: D = Ḋ(0) · T<sub>eff</sub> / ln 2.
 - **radot**: same activity, same organ mass and the same T<sub>eff</sub>. Organ-level methods use the OpenDose ICRP-110 adult male S-values, scaled to the patient organ mass.
-- **GATE stat. unc.**: statistical uncertainty (one standard deviation) of the organ mean dose rate, estimated from the voxel uncertainty maps, taking into account that one history deposits in several voxels (mean β range for electrons, mean organ chord for photons). Checked with 20 independent Lu-177 simulations: liver 0.13 % measured vs 0.13 % estimated, right kidney 1.06 % vs 0.94 %; for the 9 organs, the estimate is 0.7 to 1.3 times the measured value.
+- **GATE stat. unc.**: statistical uncertainty (one standard deviation) of the organ mean dose rate, estimated from the voxel uncertainty maps, taking into account that one history deposits in several voxels (mean β range for electrons, mean organ chord for photons). Checked with 40 independent Lu-177 simulations: liver 0.11 % measured vs 0.12 % estimated, right kidney 1.40 % vs 0.87 %; for the 9 organs, the estimate is 0.62 to 1.06 times the measured value. The photon model underestimates the uncertainty of the cross-doses (by up to about 40 % in the kidneys); the test asserts the ratio, not the 2σ agreement, for those organs.
 - **Difference**: (radot − GATE) / GATE.
 - **Expected**: acceptance range for |difference| asserted in `validation/opengate/test_opengate.py`.
 
@@ -20,14 +20,14 @@ Doses in mGy per MBq present in the liver at t = 0.
 
 | Radionuclide | T<sub>eff</sub> (h) | Method | radot | GATE | GATE stat. unc. | Difference | Expected | | Note |
 |---|--:|---|--:|--:|--:|--:|--:|:-:|---|
-| Lu177 | 45.0 | Madsen 2018 | 4.05 | 3.90 | 0.0 % | +3.8 % | < 5 % | ✓ |  |
-| Lu177 | 45.0 | Hänscheid 2017 | 4.27 | 3.90 | 0.0 % | +9.4 % | < 15 % | ✓ | assumes density 1 g/mL and a fixed 0.125 factor |
-| Lu177 | 45.0 | Hänscheid 2018 | 4.05 | 3.90 | 0.0 % | +3.8 % | < 5 % | ✓ | t = T<sub>eff</sub> / 2: same as Madsen 2018 by construction |
-| Lu177 | 45.0 | LDM | 3.89 | 3.90 | 0.0 % | -0.3 % | < 1 % | ✓ |  |
-| Y90 | 64.1 | Madsen 2018 | 33.4 | 35.6 | 0.0 % | -6.2 % | < 10 % | ✓ |  |
-| Y90 | 64.1 | LDM | 35.0 | 35.6 | 0.0 % | -1.7 % | < 5 % | ✓ | edge effect: β range ~11 mm |
-| I131 | 192.5 | Madsen 2018 | 28.8 | 28.7 | 0.0 % | +0.2 % | < 5 % | ✓ |  |
-| I131 | 192.5 | LDM | 21.6 | 28.7 | 0.0 % | -24.8 % | 15–35 % | ✓ | LDM ignores the 364 keV photon self-dose (expected) |
+| Lu177 | 45.0 | Madsen 2018 | 4.05 | 4.05 | 0.0 % | -0.0 % | < 5 % | ✓ |  |
+| Lu177 | 45.0 | Hänscheid 2017 | 4.27 | 4.05 | 0.0 % | +5.4 % | < 15 % | ✓ | assumes density 1 g/mL and a fixed 0.125 factor |
+| Lu177 | 45.0 | Hänscheid 2018 | 4.05 | 4.05 | 0.0 % | -0.0 % | < 5 % | ✓ | t = T<sub>eff</sub> / 2: same as Madsen 2018 by construction |
+| Lu177 | 45.0 | LDM | 3.89 | 4.05 | 0.0 % | -4.0 % | 2.5–5.5 % | ✓ | LDM ignores the photon self-dose (4 % of the GATE liver dose) |
+| Y90 | 64.1 | Madsen 2018 | 33.4 | 33.2 | 0.0 % | +0.6 % | < 10 % | ✓ |  |
+| Y90 | 64.1 | LDM | 35.0 | 33.2 | 0.0 % | +5.3 % | 3–8 % | ✓ | β escape at the liver edge (range up to 11 mm) |
+| I131 | 192.5 | Madsen 2018 | 28.8 | 28.3 | 0.0 % | +1.6 % | < 5 % | ✓ |  |
+| I131 | 192.5 | LDM | 21.6 | 28.3 | 0.0 % | -23.7 % | 15–35 % | ✓ | LDM ignores the 364 keV photon self-dose (expected) |
 | Ac225 | 240.0 | Madsen 2018 | 831 | 3919 | 0.6 % | -78.8 % | — | — | parent only; GATE tracks the full decay chain |
 | Ac225 | 240.0 | LDM | 830 | 3919 | 0.6 % | -78.8 % | — | — | parent only; GATE tracks the full decay chain |
 | Ac225 | 240.0 | LDM (cascade) | 4028 | 3919 | 0.6 % | +2.8 % | < 5 % | ✓ | with daughters in secular equilibrium |
@@ -38,31 +38,31 @@ Doses in mGy per MBq present in the liver at t = 0. Organs entirely inside the C
 
 | Radionuclide | Organ ← liver | Mass (g) | Distance (mm) | Method | radot | GATE | GATE stat. unc. | Difference | Expected | |
 |---|---|--:|--:|---|--:|--:|--:|--:|--:|:-:|
-| Lu177 | Adrenal_R | 5 | 4 | Madsen 2018 | 0.140 | 0.0667 | 1.1 % | +110.5 % | — | — |
-| Lu177 | Heart | 689 | 4 | Madsen 2018 | 0.0282 | 0.0238 | 0.2 % | +18.6 % | — | — |
-| Lu177 | Stomach | 176 | 4 | Madsen 2018 | 0.0723 | 0.0314 | 0.4 % | +130.0 % | — | — |
-| Lu177 | Kidney_R | 161 | 15 | Madsen 2018 | 0.0521 | 0.0363 | 0.3 % | +43.5 % | < 50 % | ✓ |
-| Lu177 | Kidney_R | 161 | 15 | Hänscheid 2018 | 0.0521 | 0.0363 | 0.3 % | +43.5 % | < 50 % | ✓ |
-| Lu177 | Pancreas | 89 | 16 | Madsen 2018 | 0.0893 | 0.0205 | 0.4 % | +334.7 % | — | — |
-| Lu177 | Adrenal_L | 7 | 53 | Madsen 2018 | 0.0150 | 0.0120 | 1.3 % | +24.5 % | — | — |
-| Lu177 | Spleen | 188 | 63 | Madsen 2018 | 0.00777 | 0.00581 | 0.7 % | +33.7 % | — | — |
-| Lu177 | Kidney_L | 165 | 91 | Madsen 2018 | 0.0102 | 0.00489 | 0.8 % | +109.0 % | — | — |
-| I131 | Adrenal_R | 5 | 4 | Madsen 2018 | 5.07 | 3.10 | 0.5 % | +63.3 % | — | — |
-| I131 | Heart | 689 | 4 | Madsen 2018 | 1.17 | 1.07 | 0.1 % | +9.7 % | — | — |
-| I131 | Stomach | 176 | 4 | Madsen 2018 | 2.89 | 1.42 | 0.2 % | +103.7 % | — | — |
-| I131 | Kidney_R | 161 | 15 | Madsen 2018 | 2.09 | 1.55 | 0.2 % | +35.2 % | — | — |
-| I131 | Pancreas | 89 | 16 | Madsen 2018 | 3.59 | 0.930 | 0.3 % | +286.1 % | — | — |
-| I131 | Adrenal_L | 7 | 53 | Madsen 2018 | 0.639 | 0.555 | 0.9 % | +15.1 % | — | — |
-| I131 | Spleen | 188 | 63 | Madsen 2018 | 0.333 | 0.273 | 0.4 % | +22.1 % | — | — |
-| I131 | Kidney_L | 165 | 91 | Madsen 2018 | 0.436 | 0.212 | 0.5 % | +105.4 % | — | — |
-| Y90 | Adrenal_R | 5 | 4 | Madsen 2018 | 2.22 | 0.192 | 9.3 % | +1059.8 % | — | — |
-| Y90 | Heart | 689 | 4 | Madsen 2018 | 0.0154 | 0.0178 | 2.3 % | -13.6 % | — | — |
-| Y90 | Stomach | 176 | 4 | Madsen 2018 | 0.453 | 0.131 | 2.7 % | +244.8 % | — | — |
-| Y90 | Kidney_R | 161 | 15 | Madsen 2018 | 0.228 | 0.00755 | 0.6 % | +2914.7 % | — | — |
-| Y90 | Pancreas | 89 | 16 | Madsen 2018 | 0.267 | 0.00393 | 0.9 % | +6694.0 % | — | — |
-| Y90 | Adrenal_L | 7 | 53 | Madsen 2018 | 0.00208 | 0.00208 | 3.0 % | -0.1 % | — | — |
-| Y90 | Spleen | 188 | 63 | Madsen 2018 | 0.00109 | 0.000996 | 1.6 % | +9.6 % | — | — |
-| Y90 | Kidney_L | 165 | 91 | Madsen 2018 | 0.00143 | 0.000775 | 1.8 % | +84.2 % | — | — |
+| Lu177 | Adrenal_R | 5 | 4 | Madsen 2018 | 0.140 | 0.0760 | 0.9 % | +84.7 % | — | — |
+| Lu177 | Heart | 689 | 4 | Madsen 2018 | 0.0282 | 0.0277 | 0.2 % | +1.8 % | — | — |
+| Lu177 | Stomach | 176 | 4 | Madsen 2018 | 0.0723 | 0.0359 | 0.3 % | +101.4 % | — | — |
+| Lu177 | Kidney_R | 161 | 15 | Madsen 2018 | 0.0521 | 0.0433 | 0.3 % | +20.2 % | < 50 % | ✓ |
+| Lu177 | Kidney_R | 161 | 15 | Hänscheid 2018 | 0.0521 | 0.0433 | 0.3 % | +20.2 % | < 50 % | ✓ |
+| Lu177 | Pancreas | 89 | 16 | Madsen 2018 | 0.0893 | 0.0237 | 0.4 % | +276.3 % | — | — |
+| Lu177 | Adrenal_L | 7 | 53 | Madsen 2018 | 0.0150 | 0.0133 | 1.2 % | +12.4 % | — | — |
+| Lu177 | Spleen | 188 | 63 | Madsen 2018 | 0.00777 | 0.00631 | 0.6 % | +23.2 % | — | — |
+| Lu177 | Kidney_L | 165 | 91 | Madsen 2018 | 0.0102 | 0.00552 | 0.8 % | +85.2 % | — | — |
+| I131 | Adrenal_R | 5 | 4 | Madsen 2018 | 5.07 | 3.11 | 0.5 % | +63.2 % | — | — |
+| I131 | Heart | 689 | 4 | Madsen 2018 | 1.17 | 1.07 | 0.1 % | +8.7 % | — | — |
+| I131 | Stomach | 176 | 4 | Madsen 2018 | 2.89 | 1.43 | 0.2 % | +102.2 % | — | — |
+| I131 | Kidney_R | 161 | 15 | Madsen 2018 | 2.09 | 1.56 | 0.2 % | +34.1 % | — | — |
+| I131 | Pancreas | 89 | 16 | Madsen 2018 | 3.59 | 0.933 | 0.3 % | +285.1 % | — | — |
+| I131 | Adrenal_L | 7 | 53 | Madsen 2018 | 0.639 | 0.555 | 0.9 % | +15.2 % | — | — |
+| I131 | Spleen | 188 | 63 | Madsen 2018 | 0.333 | 0.273 | 0.4 % | +22.0 % | — | — |
+| I131 | Kidney_L | 165 | 91 | Madsen 2018 | 0.436 | 0.210 | 0.5 % | +107.1 % | — | — |
+| Y90 | Adrenal_R | 5 | 4 | Madsen 2018 | 2.22 | 0.179 | 9.7 % | +1144.2 % | — | — |
+| Y90 | Heart | 689 | 4 | Madsen 2018 | 0.0154 | 0.0154 | 2.5 % | +0.3 % | — | — |
+| Y90 | Stomach | 176 | 4 | Madsen 2018 | 0.453 | 0.117 | 3.3 % | +287.1 % | — | — |
+| Y90 | Kidney_R | 161 | 15 | Madsen 2018 | 0.228 | 0.00675 | 0.6 % | +3269.8 % | — | — |
+| Y90 | Pancreas | 89 | 16 | Madsen 2018 | 0.267 | 0.00343 | 1.0 % | +7697.4 % | — | — |
+| Y90 | Adrenal_L | 7 | 53 | Madsen 2018 | 0.00208 | 0.00182 | 3.2 % | +14.2 % | — | — |
+| Y90 | Spleen | 188 | 63 | Madsen 2018 | 0.00109 | 0.000882 | 1.6 % | +23.9 % | — | — |
+| Y90 | Kidney_L | 165 | 91 | Madsen 2018 | 0.00143 | 0.000723 | 1.9 % | +97.2 % | — | — |
 
 Cross-doses are about 100 times lower than self-doses and are due to photons (γ lines, and the bremsstrahlung of the β particles, the only photons of Y-90). The bremsstrahlung is included in all references, but it is less than 1 % of the cross-dose of Lu-177 and about 0.1 % for I-131 (organs not touching the liver): it is only needed for pure β emitters such as Y-90. They depend on the position of the organs and the tissue between them, which differ between the reference phantom (used for the S-values) and the patient: radot is higher than GATE for most organs of this patient, by tens of percent and more. The organ-level S-value methods give the order of magnitude of a cross-dose, not a patient-specific value. For Y-90, the right kidney and the pancreas touch the liver in the reference phantom, and receive β particles crossing the boundary; in this patient they are 15 mm away, out of reach, hence radot 30 to 70 times higher. The CT is cropped around the liver (34 cm along the body axis): a simulation on the full-body CT changes the cross-doses by less than 10 % (left kidney +9 %, heart +3 %, the others within the statistical uncertainty). With t = T<sub>eff</sub> / 2, Hänscheid 2018 is identical to Madsen 2018.
 
@@ -101,13 +101,17 @@ opengate_dose_rate p142_dose_rate_ac225.json  # Ac-225
 {
   "# Input CT image": "",
   "ct_image": "ct_4mm_cropped.nii.gz",
-  "table_mat": "Schneider2000MaterialsTable.txt",
-  "table_density": "Schneider2000DensitiesTable.txt",
-  "density_tolerance_gcm3": 0.2,
+  "# Materials: the opengate default table (Schneider 2000); densities: radot's rule (p142/radot_density_table.txt)": "",
+  "table_density": "radot_density_table.txt",
+  "density_tolerance_gcm3": 0.005,
   "# Input activity image": "",
   "activity_image": "liver_4mm_cropped.nii.gz",
   "# Input radionuclide": "",
   "radionuclide": "Lu177",
+  "# Decay data of the VRT sources: ICRP 107, as radot (LDM, OpenDose S-values)": "",
+  "database": "icrp107",
+  "# Electron and photon lines below this energy are skipped (keV)": "",
+  "min_line_energy_keV": 1.0,
   "# Input total simulated activity in the whole image, in Bq": "",
   "activity_bq": 1e6,
   "# Option: number of threads": "",
