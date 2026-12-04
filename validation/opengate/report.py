@@ -70,7 +70,7 @@ def render(rows):
         f"Liver volume {float(bench['roi_volume_ml']):.0f} mL, mass {float(bench['roi_mass_g']):.0f} g "
         f"(from CT density).",
         "- **Activity**: uniform in the liver, 1 MBq at t = 0.",
-        "- **OpenGATE**: mean dose rate in the organ at t = 0, integrated with a mono-exponential "
+        "- **OpenGATE**: mean dose rate in the organ at t = 0 (mass-weighted, CT density), integrated with a mono-exponential "
         "clearance of effective half-life T<sub>eff</sub>: "
         "D = Ḋ(0) · T<sub>eff</sub> / ln 2.",
         "- **radot**: same activity, same organ mass and the same T<sub>eff</sub>. "

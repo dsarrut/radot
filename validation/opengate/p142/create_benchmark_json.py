@@ -10,9 +10,10 @@ import numpy as np
 import SimpleITK as sitk
 from radot.db import get_physical_half_life_h
 from radot.dose import roi_dose_uncertainty_bounds
+from radot.stats import ct_density_g_ml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from benchmarks import CROSS_TARGETS, ELECTRON_REACH_MM, gate_roi_uncertainty
+from benchmarks import CROSS_TARGETS, ELECTRON_REACH_MM, gate_mean_dose_rate, gate_roi_uncertainty
 
 
 def process_single_benchmark(config_path: Path, p142_dir: Path, data_dir: Path) -> bool:
@@ -84,14 +85,13 @@ def process_single_benchmark(config_path: Path, p142_dir: Path, data_dir: Path) 
     roi_volume_ml = float(num_voxels * voxel_volume_ml)
 
     ct_img = sitk.ReadImage(str(ct_path))
-    ct_arr = sitk.GetArrayViewFromImage(ct_img)
-    density = np.maximum(0.0, 1.0 + (ct_arr[mask] / 1000.0))
-    roi_mass_g = float(np.sum(density) * voxel_volume_ml)
+    density_map = ct_density_g_ml(sitk.GetArrayFromImage(ct_img))
+    roi_mass_g = float(np.sum(density_map[mask]) * voxel_volume_ml)
 
     # 2. Read OpenGate simulated dose rate map (Gy/s) and uncertainty
     gate_img = sitk.ReadImage(str(gate_dose_path))
     gate_arr = sitk.GetArrayViewFromImage(gate_img)
-    gate_mean_dose_rate_gy_s = float(gate_arr[mask].mean())
+    gate_mean_dose_rate_gy_s = gate_mean_dose_rate(gate_arr, density_map, mask)
 
     opengate_dict = {
         "mean_dose_rate_gy_s": gate_mean_dose_rate_gy_s,
@@ -102,8 +102,10 @@ def process_single_benchmark(config_path: Path, p142_dir: Path, data_dir: Path) 
     if version_path.exists():
         with open(version_path) as f:
             opengate_dict["opengate"] = json.load(f)
-    if "bremsstrahlung" in reference:
-        opengate_dict["bremsstrahlung"] = reference["bremsstrahlung"]
+    # Written by create_campaigns.py: how the reference was made
+    for key in ("bremsstrahlung", "database", "min_line_energy_keV", "voxel_navigation", "geant4", "radionuclide_data"):
+        if key in reference:
+            opengate_dict[key] = reference[key]
     if gate_unc_path and gate_unc_path.exists():
         unc_img = sitk.ReadImage(str(gate_unc_path))
         unc_min, unc_max = roi_dose_uncertainty_bounds(gate_img, unc_img, mask)
@@ -156,9 +158,8 @@ def process_single_benchmark(config_path: Path, p142_dir: Path, data_dir: Path) 
         for target in CROSS_TARGETS:
             target_mask = lbl_crop_arr == label_ids[target]
             target_num_voxels = int(target_mask.sum())
-            density_t = np.maximum(0.0, 1.0 + (ct_arr[target_mask] / 1000.0))
             distance_mm = float(source_distance[target_mask].min())
-            target_opengate = {"mean_dose_rate_gy_s": float(gate_arr[target_mask].mean())}
+            target_opengate = {"mean_dose_rate_gy_s": gate_mean_dose_rate(gate_arr, density_map, target_mask)}
             if unc_img is not None:
                 t_min, t_max = roi_dose_uncertainty_bounds(gate_img, unc_img, target_mask)
                 target_opengate["uncertainty_min_fraction"] = t_min
@@ -172,7 +173,7 @@ def process_single_benchmark(config_path: Path, p142_dir: Path, data_dir: Path) 
                     "source_roi_name": "Liver",
                     "target_num_voxels": target_num_voxels,
                     "target_volume_ml": float(target_num_voxels * voxel_volume_ml),
-                    "target_mass_g": float(np.sum(density_t) * voxel_volume_ml),
+                    "target_mass_g": float(np.sum(density_map[target_mask]) * voxel_volume_ml),
                     "min_distance_to_source_mm": distance_mm,
                     "opengate": target_opengate,
                 }
