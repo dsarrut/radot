@@ -42,6 +42,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from radot.db import get_reference_mass, get_s_value, resolve_organ_name
+from radot.stats import ct_density_g_ml
 from radot.dose import (
     compute_roi_dose,
     dose_hanscheid2018,
@@ -332,6 +333,7 @@ def gate_from_images(
 ) -> Tuple[float, float]:
     """
     Mean OpenGATE dose rate (Gy/s) in the mask, and its relative uncertainty.
+    The mean is mass-weighted (CT density, gate_mean_dose_rate), as radot does for a dose-rate map.
     The OpenGATE outputs are read from gate_dir (default: data_dir).
     distant: the organ is beyond the electron reach of the source (see gate_roi_uncertainty).
     activity_bq: scale the dose rate to this activity (e.g. the one of the benchmark JSON);
@@ -339,10 +341,21 @@ def gate_from_images(
     """
     out = gate_output_dir(isotope, gate_dir if gate_dir is not None else data_dir)
     dose = sitk.ReadImage(str(out / "output_dose.mhd"))
-    rate = float(sitk.GetArrayViewFromImage(dose)[mask].mean())
+    density = ct_density_g_ml(sitk.GetArrayFromImage(sitk.ReadImage(str(data_dir / CT_FILE))))
+    rate = gate_mean_dose_rate(sitk.GetArrayViewFromImage(dose), density, mask)
     if activity_bq is not None:
         rate *= activity_bq / simulated_activity_bq(out, isotope)
     return rate, gate_roi_uncertainty(out, mask, isotope, distant)
+
+
+def gate_mean_dose_rate(dose: np.ndarray, density: np.ndarray, mask: np.ndarray) -> float:
+    """
+    Mass-weighted mean of the OpenGATE dose rate in the mask (density in g/mL, radot.stats.ct_density_g_ml),
+    as radot.dose.rate_map. The plain mean of the voxels gives a large weight to the gas voxels: on p142,
+    the stomach (327 gas voxels) is 12 % lower with it for Y90; the other organs change by less than 0.4 %.
+    """
+    w = np.asarray(density)[mask]
+    return float(np.sum(np.asarray(dose)[mask] * w) / np.sum(w))
 
 
 def gate_roi_uncertainty(out: Path, mask: np.ndarray, isotope: str, distant: bool = False) -> float:

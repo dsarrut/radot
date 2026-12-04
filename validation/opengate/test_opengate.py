@@ -89,7 +89,7 @@ def test_benchmark_json_matches_opengate_images(isotope, data_dir):
 @pytest.mark.parametrize("isotope", list(BENCHMARK_FILES))
 def test_radot_with_opengate_dose_rate_map(isotope, data_dir):
     # radot --dose-rate-map with the OpenGATE map gives back the GATE dose, D = Ddot * Teff / ln2,
-    # for the liver and the cross-dose organs (mass-weighted mean in radot, plain mean in GATE)
+    # for the liver and the cross-dose organs (mass-weighted mean in radot and in the stored GATE values)
     if data_dir is None:
         pytest.skip("needs --opengate=images")
     import numpy as np
@@ -119,14 +119,9 @@ def test_radot_with_opengate_dose_rate_map(isotope, data_dir):
         )[name]
         weighted = float(np.sum(rate_arr[mask] * density[mask]) / np.sum(density[mask]))
         assert res["mean_dose_gy"] == pytest.approx(gate_integrated_dose_gy(weighted, bench["teff_h"]), rel=1e-6)
-        stored = stored_gate(bench, organ)
-        # the stored GATE value is a plain voxel mean: close to the mass-weighted one where the dose is
-        # smooth (liver, organs beyond the electron reach), not in an organ touching the liver, whose
-        # electron dose is in the border voxels (Y90: stomach -12 % with its gas, heart -2 %)
-        smooth = not organ or is_distant(bench, organ)
-        if stored["uncertainty_estimate_fraction"] < 0.1 and smooth:
-            gate = gate_integrated_dose_gy(stored["mean_dose_rate_gy_s"], bench["teff_h"])
-            assert res["mean_dose_gy"] == pytest.approx(gate, rel=0.02), name
+        # the stored GATE value is the same mass-weighted mean (benchmarks.gate_mean_dose_rate)
+        gate = gate_integrated_dose_gy(stored_gate(bench, organ)["mean_dose_rate_gy_s"], bench["teff_h"])
+        assert res["mean_dose_gy"] == pytest.approx(gate, rel=1e-6), name
 
 
 @pytest.mark.parametrize("organ", ORGANS, ids=lambda o: o or "Liver")
