@@ -11,7 +11,7 @@ pytest -q                         # unit tests + validation levels that need no 
 
 *   Never commit patient data or anything under `data/`. The SNMMI challenge data (CC BY-NC) are never committed or redistributed: no image, mask or voxel-level output derived from them. Only the per-VOI results `validation/snmmi/results/*.json` are committed (section 4).
 *   Commits use conventional prefixes (`feat:`, `fix:`, `docs:`, `test:`, ...).
-*   If present, read `docs_dev/` first (local, gitignored): direction notes that decide what belongs in radot. Planning and status notes are in `docs_wip/` (gitignored); start with `docs_wip/dev_readme_000_status.md` (work in progress, next steps, open plans).
+*   If present, read `docs_dev/` first (direction notes), then `docs_wip/dev_readme_000_status.md` (work in progress). Doc rules: see the global rules (`~/.claude/CLAUDE.md`); the layout here differs (section 1, "Repository Layout").
 
 ---
 
@@ -51,10 +51,8 @@ pytest -q                         # unit tests + validation levels that need no 
 *   **`validation/integrate/`**: `radot integrate` on synthetic ¹⁷⁷Lu curves with a known integral (`tac_benchmarks.py`: cases, Monte Carlo, acceptance; `report.py --run` then `report.py` writes `docs/9_validation_time_integration.md`). Runs in CI, no data. Module name `tac_benchmarks` (not `benchmarks`: the OpenGATE one is imported by that name).
 *   **`docs/`**: mkdocs user documentation (`mkdocs.yml`). `docs/7_validation_opengate.md`, `docs/8_validation_snmmi.md` and `docs/9_validation_time_integration.md` are generated, never edit them by hand.
 *   **`docs_dev/`**: Direction notes (gitignored, local only), never closed. Change them only when the direction changes, and keep them consistent with section 2 below (the binding rules).
-*   **`docs_wip/`**: Work notes, numbered `dev_readme_NNN_<topic>.md` (gitignored, local only).
-    *   `dev_readme_000_status.md`: one line per work item in progress (note, branch/PR, next step), the next steps and the open plans. Add a line when a work item starts.
-    *   `dev_readme_999_later.md`: postponed items, one section per closed note.
-    *   Closing a note: copy its postponed items into 999, remove its line from 000, move the note to `docs_wip/old/`. Picking up a postponed item: move it from 999 into a new note and add a line in 000.
+*   **`docs_wip/`**: Work notes `dev_readme_NNN_<topic>.md` (gitignored, local only): status `000`, postponed items `999`, closed notes in `docs_wip/old/`.
+*   **Warning: the doc layout does not match the global rule yet** (wip notes in `docs_dev/readme_wip_NNN_*`, status `readme_wip_000_status.md`, later `readme_wip_999_later.md`, closed in `docs_dev/old/`). Use the current folders. Do not rename anything: ask the user, who will do it (where the direction notes go is to be decided then).
 *   **`scripts/`**: Maintenance scripts (`update_decay_chains.py`, `compare_dosimetry.py`).
 *   **`.github/workflows/tests.yml`**: CI, `pip install -e ".[dev]"` then `pytest -q` on Python 3.11–3.14.
 
@@ -176,12 +174,7 @@ Refer to these Markdown documents in the `docs/` directory for detailed specific
 *   [8_validation_snmmi.md](docs/8_validation_snmmi.md): Generated comparison with the SNMMI challenge participants (do not edit).
 *   [validation/opengate/README.md](validation/opengate/README.md): How the OpenGATE reference was produced and how to run each validation level.
 *   [validation/snmmi/README.md](validation/snmmi/README.md): SNMMI challenge data, how to prepare them and run T4 and T5.
-*   [docs_wip/dev_readme_000_status.md](docs_wip/dev_readme_000_status.md): Start here: work in progress, next steps, open plans.
+*   [docs_wip/dev_readme_000_status.md](docs_wip/dev_readme_000_status.md): Start here: work in progress (with the list of open notes), next steps, open plans.
 *   [docs_wip/dev_readme_999_later.md](docs_wip/dev_readme_999_later.md): Postponed items, by closed note.
-*   [docs_wip/dev_readme_082_snmmi_challenge.md](docs_wip/dev_readme_082_snmmi_challenge.md): Plan and status (T5 done) to evaluate radot with the SNMMI 177Lu Dosimetry Challenge data.
-*   [docs_wip/dev_readme_083_sul.md](docs_wip/dev_readme_083_sul.md): SUL methods (done) and the proposed CT-based LBM method (`--lbm-method ct`, TODO).
-*   [docs_wip/dev_readme_085_lesion_validation.md](docs_wip/dev_readme_085_lesion_validation.md): Plan (not started) for synthetic lesions in the OpenGATE validation and a sphere S-value model.
-*   [docs_wip/dev_readme_090_dose_engine_time_model.md](docs_wip/dev_readme_090_dose_engine_time_model.md): `--dose-rate-map` (external Monte Carlo dose rate) and the planned dose-rate engine × time model refactor.
-*   [docs_wip/dev_readme_110_provenance.md](docs_wip/dev_readme_110_provenance.md): Plan (not started) to record in the results how each was obtained: parameter values and their source (option, config, sidecar, default), defaults and decisions applied.
 *   Closed notes in `docs_wip/old/`: 060 OpenDose hosting (Zenodo record 23841128), 070 consolidation towards v0.1, 075 `radot check`, 080 OpenGATE validation (history and decisions), 095 docs (organ vs voxel dosimetry, vvv page), 100 audit of the choices made on the user's behalf (fixed in PR #16–#28; what to record → 110).
 
