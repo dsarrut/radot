@@ -98,12 +98,34 @@ Every single-time-point method is a dose rate at the acquisition time multiplied
 | `ldm` | activity | $\dot{D}(t) \cdot e^{\lambda t} / \lambda$ (physical decay); with `--dose-rate`, $\dot{D}(t)$ in Gy/h | dose image (+ ROI table) |
 | `svalue`, `ldm` | TIA | $\text{map} \cdot \tilde{A}_{\text{image}} / A_{\text{map}}$ (no time model) | ROI table; dose image with `ldm` |
 
-With `hanscheid2018` and `madsen2018`, the time integration uses the effective half-life of each ROI, so the result is per ROI only. `hanscheid2017`, `jackson2013` and multiple time points reject a dose-rate map. The results add `mean_dose_rate_gys` (activity image) and `dose_engine: "map"`.
+With `hanscheid2018` and `madsen2018`, the time integration uses the effective half-life of each ROI, so the result is per ROI only. `hanscheid2017`, `jackson2013` and multiple time points reject a dose-rate map (for several time points, see the hybrid below, or the fit after). The results add `mean_dose_rate_gys` (activity image) and `dose_engine: "map"`.
 
 ```bash
 opengate_dose_rate config.json      # source: spect.nii.gz, CT: ct.nii.gz, activity_bq: 1e6
 radot dose spect.nii.gz -l labels.nii.gz --ct ct.nii.gz -m hanscheid2018 --isotope lu177 \
     --dose-rate-map output/output_dose.mhd --dose-rate-map-activity 1
+```
+
+### Hybrid: one map and the ROI kinetics (`--kinetics`)
+
+With several time points, a Monte Carlo map at every time point (fit after) costs one simulation per time point. The hybrid needs one: the map of one time point $t_k$ gives the dose rate per unit activity of each ROI, and a [`radot integrate`](6e_time_integration.md) table (fit first, activity images) gives the ROI kinetics:
+
+$$D_{	ext{ROI}} = \dot{D}_{\text{ROI}}(t_k) \cdot \frac{\tilde{A}_{\text{ROI}}}{A_{\text{ROI}}(t_k)}$$
+
+with $\dot{D}_{\text{ROI}}(t_k)$ the mass-weighted mean of the scaled map in the ROI, $A_{\text{ROI}}(t_k)$ the ROI activity of the image at the acquisition time, and $\tilde{A}_{\text{ROI}}$ the TIA of the table.
+
+*   The image and the map are one of the time points of the table (same time after injection, within 0.001 h; otherwise an error). The ROI activity of the image must match the table at that time point (relative 0.001): other labels or another image are an error.
+*   `--kinetics` sets the time integration (method `kinetics`; another `-m` is an error). Not with `--dose-rate`, `--teff`, a TIA image, multiple images or a dose-rate table (fit after).
+*   A ROI of the labels missing from the table: an error when requested with `--rois`, else skipped with a WARNING.
+*   The results add `tia_mbq_h`, `tia_se_mbq_h`, `tia_model`, `activity_mbq` (at $t_k$), `kinetics_time_h`, and `mean_dose_fit_se_gy` (the part of the uncertainty from the TIA fit only).
+*   The geometry (masses, CT, organ positions) is that of time point $k$. When the ROIs are drawn again on each scan, the dose follows the ROI mass of scan $k$; on the SNMMI data, corrected for that mass, the hybrid is within 5 % of the fit after with a map at every time point ([SNMMI validation](8_validation_snmmi.md)).
+
+```bash
+radot integrate tp1.nii.gz tp2.nii.gz tp3.nii.gz tp4.nii.gz -l labels1.nii.gz -l labels2.nii.gz \
+    -l labels3.nii.gz -l labels4.nii.gz --model f4a --error-model proportional -o tia_rois.json
+opengate_dose_rate config.json      # source: tp3.nii.gz, CT: ct3.nii.gz
+radot dose tp3.nii.gz -l labels3.nii.gz --ct ct3.nii.gz --dose-rate-map output/output_dose.mhd \
+    --kinetics tia_rois.json -o dose.json
 ```
 
 For a pure β emitter such as $^{90}\text{Y}$, the dose outside the source comes only from the bremsstrahlung: the electron run of `opengate_dose_rate` (VRT mode) must create it (option `bremsstrahlung`, on by default since OpenGATE PR #1223; older versions give cross-doses 10 to 100 times too low). For $^{177}\text{Lu}$ and $^{131}\text{I}$ it is less than 1 % of the cross-doses (γ lines dominate) and not required.

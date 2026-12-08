@@ -23,11 +23,12 @@ A dose calculation combines two independent parts:
 | `jackson2013` | organ | OpenDose self S-value, mass scaled | 3 time points, tri-exponential fit | 3 activity images, labels (CT) | ROI table |
 | `ldm` | voxel | local deposition (non-penetrating, optional decay chain) | physical decay, or none (TIA image) | activity or TIA (CT for the density) | dose image (+ ROI table with labels) |
 | `--dose-rate-map` | voxel engine | external Monte Carlo dose rate | that of the method (`hanscheid2018`, `madsen2018`, `ldm`, `svalue`) | activity or TIA, the map (labels) | ROI table; dose image with `ldm` |
+| `--dose-rate-map --kinetics` | voxel engine | external Monte Carlo dose rate at one time point | ROI kinetics of a `radot integrate` table | activity at one time point of the table, the map, labels | ROI table |
 
 ## 2. Which one?
 
 * **One SPECT/PET time point, organ doses**: `hanscheid2018` (no effective half-life needed) or `madsen2018` (with a known $T_{\text{eff}}$ per ROI). `hanscheid2017` for Lu-177 when only the mean concentration is available.
-* **Several time points**: `radot integrate` (fit per ROI, model selection), then `radot dose` on its ROI TIA table with `svalue` (fit first); or `radot dose -m ldm --dose-rate` at each time point with its own CT, then `radot integrate` on the dose-rate images (fit after: the masses and densities of each time point). See [time integration](6e_time_integration.md). `jackson2013` for exactly three time points.
+* **Several time points**: `radot integrate` (fit per ROI, model selection), then `radot dose` on its ROI TIA table with `svalue` (fit first); or `radot dose -m ldm --dose-rate` at each time point with its own CT, then `radot integrate` on the dose-rate images (fit after: the masses and densities of each time point). With a Monte Carlo map at one time point only, the hybrid `radot dose --dose-rate-map --kinetics` (the map's ROI dose rate per unit activity, times the TIA of the table). See [time integration](6e_time_integration.md). `jackson2013` for exactly three time points.
 * **A TIA image from another software** (unit `bqs` or `bqsml`): `svalue` (organ) or `ldm` (voxel).
 * **A dose map** (dose distribution, DVH, lesion heterogeneity): `ldm`, or a Monte Carlo map; view it and its DVH with [vvv](viewing.md).
 * **Cross-doses, photons, patient anatomy**: the organ methods give the self-dose only (the S-value of the organ to itself), and LDM the local dose only. A Monte Carlo map (OpenGATE `opengate_dose_rate`) includes all of them.
@@ -99,6 +100,7 @@ radot dose -c <config_json> [options]
 * --dose-rate: `ldm`, or a dose-rate map: dose rate at the acquisition time (Gy/h) instead of the absorbed dose.
 * --cascade / --no-cascade: `ldm` without a dose-rate map: include the decay chain in secular equilibrium (default: no).
 * --dose-rate-map <path>: External dose-rate image (e.g. OpenGATE), see [voxel level](6c_dose_voxel.md#2-external-dose-rate-map-monte-carlo).
+* --kinetics <path>: With `--dose-rate-map`: a `radot integrate` ROI TIA table (activity images); the image and the map are one of its time points. Hybrid dose per ROI, see [voxel level](6c_dose_voxel.md#hybrid-one-map-and-the-roi-kinetics-kinetics). Sets the method (`kinetics`).
 * --dose-rate-map-activity <float>: Activity (MBq) that produced the dose-rate map. Default: the map sidecar key `source_activity_mbq`, else the map is an absolute dose rate.
 * --phantom <male|female>: OpenDose phantom for the S-value methods. Default: the patient sex in the image sidecar (`sex`); if neither is given, radot stops with an error (no default phantom). Not needed by `hanscheid2017`, `ldm` and a dose-rate map.
 * --resample <like_activity|like_labels|like_ct>: Grid to resample the images to when they differ (otherwise a grid mismatch is an error). Multiple time points: `like_labels` only (each image and CT to the grid of its labels).

@@ -11,7 +11,7 @@ from pathlib import Path
 from radot.meta import activity_at_acquisition_factor, get_decay_correction, get_time_from_injection_h
 from radot.dose.models import dose_ldm
 from radot.dose.mtp import compute_roi_dose_mtp
-from radot.dose.rate_map import DOSE_RATE_MAP_METHODS, dose_from_rate_map
+from radot.dose.rate_map import DOSE_RATE_MAP_METHODS, KINETICS_METHOD, dose_from_rate_map
 from radot.dose.strategies import (
     DOSIMETRY_STRATEGIES,
     S_VALUE_METHODS,
@@ -68,6 +68,7 @@ def check_dosimetry_inputs(
         method_key not in DOSIMETRY_STRATEGIES
         and method_key != "ldm"
         and method_key != "jackson2013"
+        and method_key != KINETICS_METHOD
     ):
         raise ValueError(
             f"Dosimetry method '{method}' is not implemented yet. Available: {list(DOSIMETRY_STRATEGIES.keys()) + ['ldm', 'jackson2013']}"
@@ -208,13 +209,28 @@ def compute_roi_dose(
     dose_rate_map: Optional[Any] = None,
     dose_rate_map_path: Optional[Path] = None,
     dose_rate_map_activity_mbq: Optional[float] = None,
+    kinetics: Optional[Any] = None,
 ) -> Any:
     """
     Computes average/voxel absorbed doses for specified regions of interest.
     With dose_rate_map (an external Monte Carlo dose-rate image), the map replaces the S-value
     or the local deposition and the method selects the time integration (see dose_from_rate_map).
+    With kinetics (a radot integrate table, path or dict; method 'kinetics', needs the map): hybrid,
+    the map at the image time point and the ROI kinetics of the table, D = Ḋ(t) · TIA / A(t).
     """
     rois = list(rois) if rois else None  # an empty ROI list is no filter: all the ROIs
+    has_map = dose_rate_map is not None or dose_rate_map_path is not None
+    if kinetics is not None and method.lower() != KINETICS_METHOD:
+        raise ValueError(f"--kinetics sets the time integration: method '{method}' cannot be used with it.")
+    if method.lower() == KINETICS_METHOD:
+        if kinetics is None:
+            raise ValueError("Method 'kinetics' needs a kinetics table (--kinetics, radot integrate output).")
+        if not has_map:
+            raise ValueError("--kinetics needs a dose-rate map (--dose-rate-map) at one of the time points.")
+        if isinstance(kinetics, (str, Path)):
+            from radot.integrate import read_integrate
+
+            kinetics = read_integrate(kinetics)
 
     # Options the chosen computation would ignore are errors
     all_params = dict(method_params or {})
@@ -429,6 +445,7 @@ def compute_roi_dose(
             dose_rate_map_activity_mbq=dose_rate_map_activity_mbq,
             dose_rate=dose_rate,
             verbose=verbose,
+            kinetics=kinetics,
         )
 
     # 5. Extract 3D data and volumes

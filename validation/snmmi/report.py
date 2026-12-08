@@ -282,6 +282,59 @@ def t4_section(t4, order):
     ]
     if failed:
         lines.append("- Refused (radot does not extrapolate silently): " + "; ".join(failed) + ".")
+    lines += hybrid_lines(t4, order)
+    return lines
+
+
+def hybrid_lines(t4, order):
+    """Hybrid (one GATE map at scan k + VOI kinetics of the table) vs the GATE fit after, f4a."""
+    if not any(per["f4a"].get("gate_hybrid") for res in t4.values() for per in res.values()):
+        return []
+    lines = [
+        "",
+        "### Hybrid: one Monte Carlo map and the VOI kinetics",
+        "",
+        "One GATE map at time point k (SPECT and CT of scan k as source) and the VOI kinetics of the `radot "
+        "integrate` table: `radot dose spect_k.nii.gz -l labels_k --ct ct_k --dose-rate-map gate_k.mhd "
+        "--kinetics tia_rois.json`, D = Ḋ(t_k) · TIA / A(t_k) per VOI. One simulation instead of one per "
+        "time point. Difference (%) with the fit after with the GATE map of every time point (`f4a`); in "
+        "brackets, corrected for the VOI mass of scan k (× m_k / mean of the 4 masses):",
+        "",
+        "| Patient | VOI | Scan 1 | Scan 2 | Scan 3 | Scan 4 |",
+        "|---|---|--:|--:|--:|--:|",
+    ]
+    raw, corrected, lesions, lesions_c, spread = [], [], [], [], []
+    for name, results in t4.items():
+        pid = PATIENTS[name].challenge_id
+        for voi in sorted(results, key=lambda v: (order.index(v) if v in order else len(order), v)):
+            r = results[voi]["f4a"]
+            d = r.get("gate_hybrid_vs_fit_after_pct")
+            if d is None:
+                continue
+            m = r.get("masses_g")
+            if m:
+                mean = sum(m) / len(m)
+                c = [100 * ((1 + x / 100) * mk / mean - 1) for x, mk in zip(d, m)]
+                cells = [f"{x:+.0f} ({y:+.0f})" for x, y in zip(d, c)]
+                if voi.startswith("Lesion"):
+                    lesions += d
+                    lesions_c += c
+                else:
+                    raw += d
+                    corrected += c
+                    spread.append(max(c) - min(c))
+            else:
+                cells = [f"{x:+.0f}" for x in d]
+            lines.append(f"| {pid} | {voi} | " + " | ".join(cells) + " |")
+    lines += [
+        "",
+        f"- Organs: {min(raw):+.0f} to {max(raw):+.0f} %, {min(corrected):+.0f} to {max(corrected):+.0f} % "
+        f"once corrected for the mass of scan k, and almost the same whichever the scan of the map (at most "
+        f"{max(spread):.1f} % between scans). The hybrid takes the geometry of one scan: its difference with "
+        "the fit after is the change of the VOI between scans (each VOI is drawn again), not the method.",
+        f"- Lesions: {min(lesions):+.0f} to {max(lesions):+.0f} %, {min(lesions_c):+.0f} to {max(lesions_c):+.0f} % "
+        "once corrected for the mass of scan k.",
+    ]
     return lines
 
 
@@ -525,6 +578,11 @@ def render(t5, t4=None, stp=None):
             "(TIA, then `radot dose` on the table) and fit after (LDM dose rate at each time point with its "
             "CT, then integrated)."
         )
+        if any(per["f4a"].get("gate_hybrid") for res in t4.values() for per in res.values()):
+            lines.append(
+                "- The **hybrid** with a Monte Carlo map: one GATE map at one time point and the VOI kinetics "
+                "(`--kinetics`), against the fit after with a GATE map at every time point."
+            )
     if stp:
         lines.append(
             "- The **single time point** with two engines on real SPECT/CT: S-value and an OpenGATE map per "

@@ -4,8 +4,9 @@
     Implemented: `radot integrate` at **ROI level** on **activity images** (fit first) and on
     **dose-rate images** (fit after): the fitted models `f1`–`f6a` (§3.1) with the error models (§3.2)
     and model selection (§4), `trapezoid` (§3.3), the single time point models (§3.4), the ROI table
-    (§5), and `radot dose` on the ROI TIA table (§6).
-    Planned: voxel level (needs registered images), hybrid (one dose-rate map + ROI kinetics).
+    (§5), `radot dose` on the ROI TIA table (§6), and the hybrid (one dose-rate map + the ROI kinetics of
+    the table, `radot dose --dose-rate-map --kinetics`, [voxel level](6c_dose_voxel.md)).
+    Planned: voxel level (needs registered images).
 
 Time integration turns a series of images acquired at several times after injection into one
 time-integrated image or one value per ROI:
@@ -320,6 +321,9 @@ radot dose tp1.nii.gz --ct ct1.nii.gz -m ldm --dose-rate -o dr1.nii.gz     # sam
 radot integrate dr1.nii.gz dr2.nii.gz dr3.nii.gz dr4.nii.gz -l labels1.nii.gz -l labels2.nii.gz \
     -l labels3.nii.gz -l labels4.nii.gz --ct ct1.nii.gz --ct ct2.nii.gz --ct ct3.nii.gz --ct ct4.nii.gz \
     --model f4a --error-model proportional -o dose_rois.json
+
+# hybrid: one Monte Carlo map (time point 3) and the ROI kinetics of a fit-first table
+radot dose tp3.nii.gz -l labels3.nii.gz --ct ct3.nii.gz --dose-rate-map gate_tp3.mhd --kinetics tia_rois.json
 
 # one time point, Hänscheid 2018 assumption
 radot integrate tp1.nii.gz -l labels.nii.gz --model hanscheid2018 -o tia_rois.json
