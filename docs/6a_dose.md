@@ -102,6 +102,7 @@ radot dose -c <config_json> [options]
 * --dose-rate-map <path>: External dose-rate image (e.g. OpenGATE), see [voxel level](6c_dose_voxel.md#2-external-dose-rate-map-monte-carlo).
 * --kinetics <path>: With `--dose-rate-map`: a `radot integrate` ROI TIA table (activity images); the image and the map are one of its time points. Hybrid dose per ROI, see [voxel level](6c_dose_voxel.md#hybrid-one-map-and-the-roi-kinetics-kinetics). Sets the method (`kinetics`).
 * --dose-rate-map-activity <float>: Activity (MBq) that produced the dose-rate map. Default: the map sidecar key `source_activity_mbq`, else the map is an absolute dose rate.
+* --dose-rate-map-uncertainty <path>: With `--dose-rate-map`: the relative uncertainty image of the map (e.g. OpenGATE `output_dose_uncertainty`). Adds the statistical uncertainty of each ROI value (`map_unc_rel`), see [voxel level](6c_dose_voxel.md#in-radot-dose-dose-rate-map-uncertainty).
 * --phantom <male|female>: OpenDose phantom for the S-value methods. Default: the patient sex in the image sidecar (`sex`); if neither is given, radot stops with an error (no default phantom). Not needed by `hanscheid2017`, `ldm` and a dose-rate map.
 * --resample <like_activity|like_labels|like_ct>: Grid to resample the images to when they differ (otherwise a grid mismatch is an error). Multiple time points: `like_labels` only (each image and CT to the grid of its labels).
 * -o, --output <output_path>: ROI table (`.json`) or dose image (see [inputs and outputs](#3-inputs-and-outputs)).

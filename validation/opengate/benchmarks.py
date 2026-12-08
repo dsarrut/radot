@@ -123,6 +123,9 @@ CROSS_TARGETS = {
 # model (mean organ chord) underestimates, by up to about 40 % in the kidneys; the ratio estimate / measured
 # is asserted in this range.
 PHOTON_UNCERTAINTY_RATIO_RANGE = (0.5, 1.2)
+# radot --dose-rate-map-uncertainty on the merged map (one uncertainty image, larger of the photon and
+# electron models) vs the batches: liver (self-dose) overestimated ~4x, cross-doses 0.6-1.9x
+RADOT_MAP_UNCERTAINTY_RATIO_RANGE = (0.5, 5.0)
 
 H2018_NOTE = "t = T<sub>eff</sub> / 2: same as Madsen 2018 by construction"
 AC225_PARENT_NOTE = "parent only; GATE tracks the full decay chain"

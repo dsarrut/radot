@@ -161,6 +161,7 @@ def check_unused_options(
     total_activity_mbq: Optional[float] = None,
     resample: Optional[str] = None,
     method_params: Optional[Dict[str, Any]] = None,
+    dose_rate_map_uncertainty: bool = False,
 ) -> None:
     """An option that the chosen computation does not use is an error (it would be ignored silently)."""
     m = method.lower()
@@ -172,6 +173,8 @@ def check_unused_options(
         unused.append("hu_threshold (only ldm without a dose-rate map)")
     if dose_rate and not (dose_rate_map or (m == "ldm" and not multi_tp)):
         unused.append("dose_rate (only ldm, or a dose-rate map)")
+    if dose_rate_map_uncertainty and (not dose_rate_map or multi_tp):
+        unused.append("dose_rate_map_uncertainty (only with a dose-rate map)")
     if multi_tp and total_activity_mbq is not None:
         unused.append("total_activity_mbq (single time point only)")
     if multi_tp and resample not in (None, "like_labels"):
@@ -210,6 +213,7 @@ def compute_roi_dose(
     dose_rate_map_path: Optional[Path] = None,
     dose_rate_map_activity_mbq: Optional[float] = None,
     kinetics: Optional[Any] = None,
+    dose_rate_map_uncertainty: Optional[Any] = None,
 ) -> Any:
     """
     Computes average/voxel absorbed doses for specified regions of interest.
@@ -217,6 +221,8 @@ def compute_roi_dose(
     or the local deposition and the method selects the time integration (see dose_from_rate_map).
     With kinetics (a radot integrate table, path or dict; method 'kinetics', needs the map): hybrid,
     the map at the image time point and the ROI kinetics of the table, D = Ḋ(t) · TIA / A(t).
+    With dose_rate_map_uncertainty (the relative uncertainty image of the map, image or path), each ROI
+    gets the statistical uncertainty of the map (map_unc_rel, see dose_from_rate_map).
     """
     rois = list(rois) if rois else None  # an empty ROI list is no filter: all the ROIs
     has_map = dose_rate_map is not None or dose_rate_map_path is not None
@@ -245,6 +251,7 @@ def compute_roi_dose(
         dose_rate=dose_rate,
         total_activity_mbq=total_activity_mbq,
         method_params=all_params,
+        dose_rate_map_uncertainty=dose_rate_map_uncertainty is not None,
     )
 
     # Check if multiple images (MTP) were passed
@@ -305,6 +312,8 @@ def compute_roi_dose(
         if dose_rate_map_path is None:
             dose_rate_map_path = Path(dose_rate_map)
         dose_rate_map = sitk.ReadImage(str(dose_rate_map))
+    if isinstance(dose_rate_map_uncertainty, (str, Path)):
+        dose_rate_map_uncertainty = sitk.ReadImage(str(dose_rate_map_uncertainty))
 
     # 1. Fast-Fail Boundary Checks
     method_key = method.lower()
@@ -446,6 +455,7 @@ def compute_roi_dose(
             dose_rate=dose_rate,
             verbose=verbose,
             kinetics=kinetics,
+            dose_rate_map_uncertainty=dose_rate_map_uncertainty,
         )
 
     # 5. Extract 3D data and volumes
