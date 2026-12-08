@@ -3,8 +3,8 @@
 Generate docs/8_validation_snmmi.md: radot doses compared with the SNMMI 177Lu Dosimetry
 Challenge participants.
 
-Reads the stored radot results (results/t5_radot.json, written by t5.py) and the participants'
-statistics (challenge_stats.json): the challenge data are not needed to regenerate the page.
+Reads the stored radot results (results/t5_radot.json, t4_radot.json, stp_radot.json, written by t5.py,
+t4.py and stp.py) and the participants' statistics (challenge_stats.json): the challenge data are not needed to regenerate the page.
 
 Usage:
     python validation/snmmi/report.py          # write docs/8_validation_snmmi.md
@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 OUTPUT = ROOT / "docs" / "8_validation_snmmi.md"
 T5_RESULTS = RESULTS_DIR / "t5_radot.json"
 T4_RESULTS = RESULTS_DIR / "t4_radot.json"
+STP_RESULTS = RESULTS_DIR / "stp_radot.json"
 REPO_URL = "https://github.com/dsarrut/radot/tree/main/validation/snmmi"
 DATA_URL = "https://deepblue.lib.umich.edu/data/collections/hm50ts030"
 
@@ -188,11 +189,11 @@ def t4_section(t4, order):
             lines.append(f"| {pid} | {voi} | " + " | ".join(
                 "failed" if "failed" in per[label] else f"{per[label]['tia_vs_t5_map_pct']:+.0f}" for label in labels
             ) + " |")
-    def after_cell(r):
-        if "failed" in r or r.get("ldm_fit_after") is None:
-            return "failed"
-        flag = "" if r["ldm_fit_after_in_iqr"] else " ✗"
-        return f"{r['ldm_fit_after']:.2f} ({r['ldm_fit_after_diff_pct']:+.0f} %{flag})"
+    def after_cell(r, k="ldm_fit_after"):
+        if "failed" in r or r.get(k) is None:
+            return "failed" if k == "ldm_fit_after" or f"{k}_failed" in r else "—"
+        flag = "" if r[f"{k}_in_iqr"] else " ✗"
+        return f"{r[k]:.2f} ({r[f'{k}_diff_pct']:+.0f} %{flag})"
 
     def mass_spread(per):
         m = next((per[label].get("masses_g") for label in labels if per[label].get("masses_g")), None)
@@ -201,11 +202,14 @@ def t4_section(t4, order):
     lines += [
         "",
         "Fit after (LDM dose rate at each time point, then integrated), absorbed doses (Gy) and difference "
-        "with the participants' T4 median; mass spread: (max − min) / mean of the VOI mass over the 4 time "
+        "with the participants' T4 median; last method column: `f4a` with the GATE dose rate of each time "
+        "point instead of the LDM one (`radot dose -m ldm --dose-rate --dose-rate-map`, GATE run with the "
+        "SPECT and CT of that time point); mass spread: (max − min) / mean of the VOI mass over the 4 time "
         "points (masks and CT of each scan):",
         "",
-        "| Patient | VOI | " + " | ".join(labels) + " | Participants: median [Q1–Q3] (Gy) | Mass spread |",
-        "|---|---|" + "--:|" * len(labels) + "--:|--:|",
+        "| Patient | VOI | " + " | ".join(labels) + " | f4a, GATE | Participants: median [Q1–Q3] (Gy) | "
+        "Mass spread |",
+        "|---|---|" + "--:|" * len(labels) + "--:|--:|--:|",
     ]
     inside_after = {label: [0, 0] for label in labels}
     for name, results in t4.items():
@@ -220,6 +224,7 @@ def t4_section(t4, order):
                     inside_after[label][1] += 1
             lines.append(
                 f"| {pid} | {voi} | " + " | ".join(after_cell(per[label]) for label in labels)
+                + f" | {after_cell(per['f4a'], 'gate_fit_after')}"
                 + f" | {ch['median']:.2f} [{ch['q1']:.2f}–{ch['q3']:.2f}] | {mass_spread(per)} |"
             )
 
@@ -229,6 +234,15 @@ def t4_section(t4, order):
              for n, res in t4.items() for v, per in res.items()
              if checked(n, v) and per[label].get("ldm_fit_after") is not None and "failed" not in per[label]]
         return f"{min(d):+.0f} to {max(d):+.0f} %"
+
+    def gate_vs_ldm_after():
+        d = [100.0 * (per["f4a"]["gate_fit_after"] / per["f4a"]["ldm_fit_after"] - 1.0)
+             for n, res in t4.items() for v, per in res.items()
+             if checked(n, v) and per["f4a"].get("gate_fit_after") is not None
+             and per["f4a"].get("ldm_fit_after") is not None]
+        if not d:
+            return "no GATE maps"
+        return f"{min(d):+.1f} to {max(d):+.1f} %"
 
     failed = [f"{PATIENTS[n].challenge_id} {v} ({label}): {per[label]['failed'].rstrip('.')}"
               for n, res in t4.items() for v, per in res.items() for label in labels if "failed" in per[label]]
@@ -255,6 +269,8 @@ def t4_section(t4, order):
         f"{liver_dm:+.0f} % of mass between scans 3 and 4 gives {liver_diff:+.0f} % of dose (fit after vs fit "
         "first). The geometry of each time point is more exact only when the VOIs are consistent between "
         "scans.",
+        "- Fit after with GATE vs with LDM (`f4a`), over the same VOIs: " + gate_vs_ldm_after() + ": the "
+        "cross-doses from the neighbouring activity, as in T5.",
         "- `f4a` (uptake then washout) is the closest to the participants for the lesions and the kidneys of "
         "B; `f2` (no uptake) underestimates the VOIs whose uptake is still visible at the first scan.",
         "- `trapezoid ramp/phys` overestimates every VOI: the physical-decay tail ignores the biological "
@@ -269,7 +285,77 @@ def t4_section(t4, order):
     return lines
 
 
-def render(t5, t4=None):
+def stp_section(stp, order):
+    """Single time point (hanscheid2018) at each time point, S-value and GATE engines, vs the T4 median."""
+    lines = [
+        "",
+        "## Single time point at each scan, S-value and Monte Carlo",
+        "",
+        "One SPECT/CT only, `radot dose -m hanscheid2018` (D = Ḋ(t) · 2t / ln 2, Hänscheid 2018: meant for "
+        "a late time point) on each of the 4 scans with the VOIs and CT of that scan, with two dose-rate "
+        "engines: `svalue` (VOI activity × OpenDose self S-value, organs only) and `gate` (OpenGATE map with "
+        "that SPECT as source, `--dose-rate-map`; every VOI, cross-doses included). The same time model with "
+        "two engines: their difference is the engine; the difference with T4 is the time model (one point "
+        "instead of four). Compared with the participants' T4 median (no STP task in the challenge).",
+        "",
+    ]
+    times = {
+        PATIENTS[n].challenge_id: ", ".join(
+            f"{k.replace('scan', 'scan ')} {next(iter(r.values()))['time_h']:.0f} h" for k, r in per.items()
+        )
+        for n, per in stp.items()
+    }
+    lines += ["Scan times after injection: " + "; ".join(f"{p}: {t}" for p, t in times.items()) + ".", ""]
+    scans = list(next(iter(stp.values())))
+
+    def cell(r):
+        def one(e):
+            if r.get(e) is None:
+                return "—"
+            return f"{r[f'{e}_diff_pct']:+.0f}{'' if r[f'{e}_in_iqr'] else ' ✗'}"
+        return f"{one('svalue')} / {one('gate')}"
+
+    lines += [
+        "Difference (%) with the participants' T4 median, `svalue` / `gate` (✗: outside [Q1–Q3]):",
+        "",
+        "| Patient | VOI | " + " | ".join(k.replace("scan", "Scan ") for k in scans) + " | T4 median (Gy) |",
+        "|---|---|" + "--:|" * len(scans) + "--:|",
+    ]
+    for name, per in stp.items():
+        pid = PATIENTS[name].challenge_id
+        vois = list(per[scans[0]])
+        for voi in sorted(vois, key=lambda v: (order.index(v) if v in order else len(order), v)):
+            lines.append(f"| {pid} | {voi} | " + " | ".join(cell(per[k][voi]) for k in scans)
+                         + f" | {per[scans[0]][voi]['t4_median']:.2f} |")
+
+    rows = [(n, k, v, r) for n, per in stp.items() for k, res in per.items() for v, r in res.items()]
+    engine = [100.0 * (r["gate"] / r["svalue"] - 1.0) for n, k, v, r in rows
+              if checked(n, v) and r.get("svalue") and r.get("gate")]
+    unc = [r["gate_unc_pct"] for n, k, v, r in rows if r.get("gate_unc_pct") is not None]
+
+    def spread(pred):
+        d = [r["gate_diff_pct"] for n, k, v, r in rows if checked(n, v) and r.get("gate") is not None and pred(r)]
+        return f"{min(d):+.0f} to {max(d):+.0f} %"
+
+    lines += [
+        "",
+        "Findings:",
+        "",
+        f"- **Engine** (same time model): `gate` / `svalue` {min(engine):+.1f} to {max(engine):+.1f} % over "
+        "the organs and the 4 scans, as in T5: the Monte Carlo adds the cross-doses from the neighbouring "
+        f"activity. GATE statistical uncertainty of the VOI mean below {max(unc):.1f} % (1e7 Bq simulated).",
+        "- **Time point** (same engine): it dominates. Early scans miss most of the dose: "
+        f"{spread(lambda r: r['time_h'] < 10)} at 4 h, {spread(lambda r: 10 <= r['time_h'] < 50)} at 1 day. "
+        f"Near 4 days (scan 3, 100 h) the STP dose is {spread(lambda r: 90 <= r['time_h'] < 110)} from the T4 "
+        f"median. At 8 days (B, scan 4) "
+        f"{spread(lambda r: r['time_h'] > 150)}. For a mono-exponential clearance, the STP dose over the true "
+        "one is (2 / ln 2) · x · e^(−x) with x = ln 2 · t / Teff: at most +6 % (t ≈ 1.44 Teff), and lower on "
+        "both sides, before the uptake is over and when the image is late for the organ's Teff.",
+    ]
+    return lines
+
+
+def render(t5, t4=None, stp=None):
     methods = methods_in(t5)
     has_gate = "gate" in methods
     diffs = [
@@ -421,6 +507,8 @@ def render(t5, t4=None):
     lines += mass_section(t5, order)
     if t4:
         lines += t4_section(t4, order)
+    if stp:
+        lines += stp_section(stp, order)
     lines += [
         "",
         "## What this validates",
@@ -436,6 +524,11 @@ def render(t5, t4=None):
             "- The **time integration** on real serial SPECT/CT (T4): `radot integrate` per VOI, fit first "
             "(TIA, then `radot dose` on the table) and fit after (LDM dose rate at each time point with its "
             "CT, then integrated)."
+        )
+    if stp:
+        lines.append(
+            "- The **single time point** with two engines on real SPECT/CT: S-value and an OpenGATE map per "
+            "scan (`--dose-rate-map`), at each of the 4 time points."
         )
     lines += [
         "",
@@ -462,7 +555,9 @@ def render(t5, t4=None):
         "python validation/snmmi/prepare_data.py    # extract the zips and convert to NIfTI",
         "python validation/snmmi/run_gate.py        # optional: OpenGATE dose-rate maps (needs opengate)",
         "python validation/snmmi/t5.py              # T5 doses, writes results/t5_radot.json",
+        "python validation/snmmi/run_gate.py patient_4 --scan 1   # optional: GATE map per scan (k = 1..4)",
         "python validation/snmmi/t4.py              # T4 integrate + doses, writes results/t4_radot.json",
+        "python validation/snmmi/stp.py             # single time point per scan, writes results/stp_radot.json",
         "pytest validation/snmmi                    # tests (T4, T5 skipped without the data)",
         "python validation/snmmi/report.py          # regenerate this page",
         "```",
@@ -481,7 +576,8 @@ def main():
     args = parser.parse_args()
 
     t4 = json.loads(T4_RESULTS.read_text(encoding="utf-8")) if T4_RESULTS.exists() else None
-    page = render(json.loads(T5_RESULTS.read_text(encoding="utf-8")), t4)
+    stp = json.loads(STP_RESULTS.read_text(encoding="utf-8")) if STP_RESULTS.exists() else None
+    page = render(json.loads(T5_RESULTS.read_text(encoding="utf-8")), t4, stp)
 
     if args.check:
         current = OUTPUT.read_text(encoding="utf-8") if OUTPUT.exists() else ""

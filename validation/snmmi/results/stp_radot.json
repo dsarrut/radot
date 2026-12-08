@@ -1,0 +1,1166 @@
+{
+  "patient_4": {
+    "scan1": {
+      "Liver": {
+        "svalue": 0.16807861494680282,
+        "gate": 0.17289667414754412,
+        "mass_g": 2158.449414748833,
+        "gate_unc_pct": 0.07181353235036507,
+        "time_h": 3.741111111111111,
+        "t4_median": 2.1,
+        "t4_radot": {
+          "svalue": 2.414304194867959,
+          "gate": 2.284694548991595
+        },
+        "svalue_diff_pct": -91.99625643110463,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -93.03821716815618,
+        "gate_diff_pct": -91.76682504059313,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -92.4323943336821
+      },
+      "Kidney_L": {
+        "svalue": 0.38257740926661965,
+        "gate": 0.39497080604958223,
+        "mass_g": 252.53052751738335,
+        "gate_unc_pct": 0.14011283157030588,
+        "time_h": 3.741111111111111,
+        "t4_median": 2.8,
+        "t4_radot": {
+          "svalue": 2.7235442613626497,
+          "gate": 2.6821788172412293
+        },
+        "svalue_diff_pct": -86.33652109762072,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -85.95295789042152,
+        "gate_diff_pct": -85.8938997839435,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -85.27425526177886
+      },
+      "Kidney_R": {
+        "svalue": 0.3476961750533994,
+        "gate": 0.35956149623239814,
+        "mass_g": 264.3982700422193,
+        "gate_unc_pct": 0.1431831191296296,
+        "time_h": 3.741111111111111,
+        "t4_median": 2.67,
+        "t4_radot": {
+          "svalue": 2.373765620424072,
+          "gate": 2.559297026431381
+        },
+        "svalue_diff_pct": -86.97767134631462,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -85.35254820181936,
+        "gate_diff_pct": -86.53327729466673,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -85.9507711485227
+      },
+      "Spleen": {
+        "svalue": 0.2875232996503546,
+        "gate": 0.2964061471194953,
+        "mass_g": 286.61638061212074,
+        "gate_unc_pct": 0.15191108604972822,
+        "time_h": 3.741111111111111,
+        "t4_median": 3.5,
+        "t4_radot": {
+          "svalue": 3.0399144124672057,
+          "gate": 3.398174918502983
+        },
+        "svalue_diff_pct": -91.78504858141844,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -90.5417304358579,
+        "gate_diff_pct": -91.531252939443,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -91.27748999895294
+      },
+      "Liver (no lesions)": {
+        "svalue": 0.11828118753992296,
+        "gate": 0.12384889929850261,
+        "mass_g": 2039.4574979624765,
+        "gate_unc_pct": 0.08655001551268163,
+        "time_h": 3.741111111111111,
+        "t4_median": 2.1,
+        "t4_radot": {
+          "svalue": 1.2630834505604156,
+          "gate": 1.258947238814277
+        },
+        "svalue_diff_pct": -94.3675624980989,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -90.63552075775809,
+        "gate_diff_pct": -94.10243336673797,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -90.16250280550692
+      },
+      "Lesion1": {
+        "svalue": null,
+        "gate": 0.998918993596084,
+        "gate_unc_pct": 0.1300276041589413,
+        "mass_g": 119.0578564781905,
+        "time_h": 3.741111111111111,
+        "t4_median": 21.0,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 22.872774880738653
+        },
+        "gate_diff_pct": -95.24324288763769,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -95.63271619292121
+      },
+      "Lesion2": {
+        "svalue": null,
+        "gate": 1.2193382354770423,
+        "gate_unc_pct": 0.6632917335261357,
+        "mass_g": 3.726553222792179,
+        "time_h": 3.741111111111111,
+        "t4_median": 40.09,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 34.419109202186654
+        },
+        "gate_diff_pct": -96.95849779127703,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -96.45738003178892
+      },
+      "Kidneys (total)": {
+        "svalue": 0.36473638739580866,
+        "gate": 0.376859684550353,
+        "mass_g": 516.9287975596026,
+        "time_h": 3.741111111111111,
+        "t4_median": 2.75,
+        "t4_radot": {
+          "svalue": 2.544639800808462,
+          "gate": 2.621900409758814
+        },
+        "svalue_diff_pct": -86.73685864015242,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -85.66648264795954,
+        "gate_diff_pct": -86.29601147089625,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -85.62646837585184
+      }
+    },
+    "scan2": {
+      "Liver": {
+        "svalue": 1.0744943247448278,
+        "gate": 1.1045936892930879,
+        "mass_g": 2300.2415304312617,
+        "gate_unc_pct": 0.06113537965175272,
+        "time_h": 27.725277777777777,
+        "t4_median": 2.1,
+        "t4_radot": {
+          "svalue": 2.414304194867959,
+          "gate": 2.284694548991595
+        },
+        "svalue_diff_pct": -48.83360358357963,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -55.49465858408149,
+        "gate_diff_pct": -47.400300509852954,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -51.6524565710271
+      },
+      "Kidney_L": {
+        "svalue": 2.0656353725748353,
+        "gate": 2.1254097554469173,
+        "mass_g": 258.44573526816214,
+        "gate_unc_pct": 0.13266314400274845,
+        "time_h": 27.725277777777777,
+        "t4_median": 2.8,
+        "t4_radot": {
+          "svalue": 2.7235442613626497,
+          "gate": 2.6821788172412293
+        },
+        "svalue_diff_pct": -26.227308122327308,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -24.156350169196372,
+        "gate_diff_pct": -24.092508734038663,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -20.758088842375543
+      },
+      "Kidney_R": {
+        "svalue": 2.025346532635885,
+        "gate": 2.081722662090165,
+        "mass_g": 244.22670889142086,
+        "gate_unc_pct": 0.13753137736889876,
+        "time_h": 27.725277777777777,
+        "t4_median": 2.67,
+        "t4_radot": {
+          "svalue": 2.373765620424072,
+          "gate": 2.559297026431381
+        },
+        "svalue_diff_pct": -24.144324620378832,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -14.677906057378232,
+        "gate_diff_pct": -22.032859097746627,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -18.660372727706942
+      },
+      "Spleen": {
+        "svalue": 1.8590287213118393,
+        "gate": 1.9142155880560656,
+        "mass_g": 301.9025179342234,
+        "gate_unc_pct": 0.12938597840999289,
+        "time_h": 27.725277777777777,
+        "t4_median": 3.5,
+        "t4_radot": {
+          "svalue": 3.0399144124672057,
+          "gate": 3.398174918502983
+        },
+        "svalue_diff_pct": -46.884893676804595,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -38.84601771393147,
+        "gate_diff_pct": -45.30812605554099,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -43.66930384798009
+      },
+      "Liver (no lesions)": {
+        "svalue": 0.6476227021323191,
+        "gate": 0.6843539134786658,
+        "mass_g": 2173.910329728931,
+        "gate_unc_pct": 0.07890352190834699,
+        "time_h": 27.725277777777777,
+        "t4_median": 2.1,
+        "t4_radot": {
+          "svalue": 1.2630834505604156,
+          "gate": 1.258947238814277
+        },
+        "svalue_diff_pct": -69.1608237079848,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -48.72684763267412,
+        "gate_diff_pct": -67.41171840577782,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -45.64077886828557
+      },
+      "Lesion1": {
+        "svalue": null,
+        "gate": 8.224994492373263,
+        "gate_unc_pct": 0.09847226033267686,
+        "mass_g": 122.43092738643384,
+        "time_h": 27.725277777777777,
+        "t4_median": 21.0,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 22.872774880738653
+        },
+        "gate_diff_pct": -60.83335956012732,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -64.04024201147716
+      },
+      "Lesion2": {
+        "svalue": null,
+        "gate": 11.823410688946797,
+        "gate_unc_pct": 0.46294536757248217,
+        "mass_g": 3.900273315896617,
+        "time_h": 27.725277777777777,
+        "t4_median": 40.09,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 34.419109202186654
+        },
+        "gate_diff_pct": -70.50783065865105,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -65.64870223836108
+      },
+      "Kidneys (total)": {
+        "svalue": 2.0460607750458344,
+        "gate": 2.1041840941728243,
+        "mass_g": 502.672444159583,
+        "time_h": 27.725277777777777,
+        "t4_median": 2.75,
+        "t4_radot": {
+          "svalue": 2.544639800808462,
+          "gate": 2.621900409758814
+        },
+        "svalue_diff_pct": -25.597789998333297,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -19.59330454566588,
+        "gate_diff_pct": -23.48421475735184,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -19.745842125010917
+      }
+    },
+    "scan3": {
+      "Liver": {
+        "svalue": 2.35699450863569,
+        "gate": 2.414301804697391,
+        "mass_g": 2165.0888862898996,
+        "gate_unc_pct": 0.05719004378913654,
+        "time_h": 103.09416666666667,
+        "t4_median": 2.1,
+        "t4_radot": {
+          "svalue": 2.414304194867959,
+          "gate": 2.284694548991595
+        },
+        "svalue_diff_pct": 12.237833744556648,
+        "svalue_in_iqr": true,
+        "svalue_vs_t4_radot_pct": -2.373755815613099,
+        "gate_diff_pct": 14.966752604637668,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 5.672848292258648
+      },
+      "Kidney_L": {
+        "svalue": 2.4580360992404677,
+        "gate": 2.538316433440924,
+        "mass_g": 274.67679256159687,
+        "gate_unc_pct": 0.1571300365484144,
+        "time_h": 103.09416666666667,
+        "t4_median": 2.8,
+        "t4_radot": {
+          "svalue": 2.7235442613626497,
+          "gate": 2.6821788172412293
+        },
+        "svalue_diff_pct": -12.212996455697578,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -9.748626665951166,
+        "gate_diff_pct": -9.345841662824139,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -5.3636388027355935
+      },
+      "Kidney_R": {
+        "svalue": 2.4328872138889146,
+        "gate": 2.525947945617099,
+        "mass_g": 260.6579160286225,
+        "gate_unc_pct": 0.16167664914363294,
+        "time_h": 103.09416666666667,
+        "t4_median": 2.67,
+        "t4_radot": {
+          "svalue": 2.373765620424072,
+          "gate": 2.559297026431381
+        },
+        "svalue_diff_pct": -8.880628693299075,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": 2.49062472537962,
+        "gate_diff_pct": -5.3952080293221405,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -1.3030562873268092
+      },
+      "Spleen": {
+        "svalue": 3.4278983795288154,
+        "gate": 3.5204310045128504,
+        "mass_g": 268.207050476262,
+        "gate_unc_pct": 0.13574918978039954,
+        "time_h": 103.09416666666667,
+        "t4_median": 3.5,
+        "t4_radot": {
+          "svalue": 3.0399144124672057,
+          "gate": 3.398174918502983
+        },
+        "svalue_diff_pct": -2.060046299176699,
+        "svalue_in_iqr": true,
+        "svalue_vs_t4_radot_pct": 12.762989822029901,
+        "gate_diff_pct": 0.5837429860814369,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 3.5976984393647937
+      },
+      "Liver (no lesions)": {
+        "svalue": 1.2582239568512743,
+        "gate": 1.333312939265635,
+        "mass_g": 2039.8484910549987,
+        "gate_unc_pct": 0.07809028296901567,
+        "time_h": 103.09416666666667,
+        "t4_median": 2.1,
+        "t4_radot": {
+          "svalue": 1.2630834505604156,
+          "gate": 1.258947238814277
+        },
+        "svalue_diff_pct": -40.084573483272656,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -0.3847325928453271,
+        "gate_diff_pct": -36.50890765401738,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": 5.9069751422941685
+      },
+      "Lesion1": {
+        "svalue": null,
+        "gate": 19.5567895564887,
+        "gate_unc_pct": 0.08592860153991361,
+        "mass_g": 121.52340993680549,
+        "time_h": 103.09416666666667,
+        "t4_median": 21.0,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 22.872774880738653
+        },
+        "gate_diff_pct": -6.872430683387143,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": -14.497520924067553
+      },
+      "Lesion2": {
+        "svalue": null,
+        "gate": 35.06139678725346,
+        "gate_unc_pct": 0.36745898496732887,
+        "mass_g": 3.751122989767092,
+        "time_h": 103.09416666666667,
+        "t4_median": 40.09,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 34.419109202186654
+        },
+        "gate_diff_pct": -12.543285639178215,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 1.8660784661620466
+      },
+      "Kidneys (total)": {
+        "svalue": 2.4457909450575053,
+        "gate": 2.5322941370927685,
+        "mass_g": 535.3347085902194,
+        "time_h": 103.09416666666667,
+        "t4_median": 2.75,
+        "t4_radot": {
+          "svalue": 2.544639800808462,
+          "gate": 2.621900409758814
+        },
+        "svalue_diff_pct": -11.06214745245435,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -3.8845912776948266,
+        "gate_diff_pct": -7.916576832990241,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -3.4176077906135416
+      }
+    },
+    "scan4": {
+      "Liver": {
+        "svalue": 2.2984038989577193,
+        "gate": 2.3507064583973714,
+        "mass_g": 2405.6251157826146,
+        "gate_unc_pct": 0.05522992296984662,
+        "time_h": 123.98361111111112,
+        "t4_median": 2.1,
+        "t4_radot": {
+          "svalue": 2.414304194867959,
+          "gate": 2.284694548991595
+        },
+        "svalue_diff_pct": 9.447804712272356,
+        "svalue_in_iqr": true,
+        "svalue_vs_t4_radot_pct": -4.8005672258121805,
+        "gate_diff_pct": 11.938402780827207,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 2.889310058314476
+      },
+      "Kidney_L": {
+        "svalue": 2.2608920462404543,
+        "gate": 2.3289075129101846,
+        "mass_g": 268.79952124074094,
+        "gate_unc_pct": 0.16675325620608233,
+        "time_h": 123.98361111111112,
+        "t4_median": 2.8,
+        "t4_radot": {
+          "svalue": 2.7235442613626497,
+          "gate": 2.6821788172412293
+        },
+        "svalue_diff_pct": -19.25385549141234,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -16.987137741272484,
+        "gate_diff_pct": -16.824731681779113,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -13.171057129382746
+      },
+      "Kidney_R": {
+        "svalue": 2.1064431748038057,
+        "gate": 2.1789077889046946,
+        "mass_g": 246.00922990592125,
+        "gate_unc_pct": 0.17959838848032658,
+        "time_h": 123.98361111111112,
+        "t4_median": 2.67,
+        "t4_radot": {
+          "svalue": 2.373765620424072,
+          "gate": 2.559297026431381
+        },
+        "svalue_diff_pct": -21.106997198359334,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -11.261534977177279,
+        "gate_diff_pct": -18.39296670768934,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -14.863035966446281
+      },
+      "Spleen": {
+        "svalue": 3.533523684135587,
+        "gate": 3.6246224948262893,
+        "mass_g": 254.8027693088677,
+        "gate_unc_pct": 0.1379102156057825,
+        "time_h": 123.98361111111112,
+        "t4_median": 3.5,
+        "t4_radot": {
+          "svalue": 3.0399144124672057,
+          "gate": 3.398174918502983
+        },
+        "svalue_diff_pct": 0.9578195467310646,
+        "svalue_in_iqr": true,
+        "svalue_vs_t4_radot_pct": 16.237604244514436,
+        "gate_diff_pct": 3.560642709322548,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 6.663799885353305
+      },
+      "Liver (no lesions)": {
+        "svalue": 1.268289926646298,
+        "gate": 1.3379071456542166,
+        "mass_g": 2280.2407261692015,
+        "gate_unc_pct": 0.07414482819145622,
+        "time_h": 123.98361111111112,
+        "t4_median": 2.1,
+        "t4_radot": {
+          "svalue": 1.2630834505604156,
+          "gate": 1.258947238814277
+        },
+        "svalue_diff_pct": -39.60524158827153,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": 0.41220365001000125,
+        "gate_diff_pct": -36.29013592122779,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": 6.271899600360298
+      },
+      "Lesion1": {
+        "svalue": null,
+        "gate": 20.23796195428808,
+        "gate_unc_pct": 0.0847952831034278,
+        "mass_g": 121.65819624669805,
+        "time_h": 123.98361111111112,
+        "t4_median": 21.0,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 22.872774880738653
+        },
+        "gate_diff_pct": -3.628752598628182,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": -11.519428404243893
+      },
+      "Lesion2": {
+        "svalue": null,
+        "gate": 38.1231390191731,
+        "gate_unc_pct": 0.354664762386904,
+        "mass_g": 3.726193366714928,
+        "time_h": 123.98361111111112,
+        "t4_median": 40.09,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 34.419109202186654
+        },
+        "gate_diff_pct": -4.906113696250691,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 10.761550495766837
+      },
+      "Kidneys (total)": {
+        "svalue": 2.187086292477842,
+        "gate": 2.257227852246882,
+        "mass_g": 514.8087511466622,
+        "time_h": 123.98361111111112,
+        "t4_median": 2.75,
+        "t4_radot": {
+          "svalue": 2.544639800808462,
+          "gate": 2.621900409758814
+        },
+        "svalue_diff_pct": -20.469589364442122,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -14.051242467284409,
+        "gate_diff_pct": -17.918987191022484,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -13.908711259764372
+      }
+    }
+  },
+  "patient_6": {
+    "scan1": {
+      "Liver": {
+        "svalue": 0.13907797212882858,
+        "gate": 0.14655039427193167,
+        "mass_g": 1704.3115619173968,
+        "gate_unc_pct": 0.11953510805622486,
+        "time_h": 3.658611111111111,
+        "t4_median": 1.65,
+        "t4_radot": {
+          "svalue": 1.8078521150498552,
+          "gate": 1.6968728983910373
+        },
+        "svalue_diff_pct": -91.5710319921922,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -92.30700503813094,
+        "gate_diff_pct": -91.11815792291324,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -91.36350197997211
+      },
+      "Kidney_L": {
+        "svalue": 0.34762851160534236,
+        "gate": 0.36025572836177605,
+        "mass_g": 93.2103454580087,
+        "gate_unc_pct": 0.32997528312067353,
+        "time_h": 3.658611111111111,
+        "t4_median": 3.6,
+        "t4_radot": {
+          "svalue": 3.321717808451248,
+          "gate": 3.55878894580844
+        },
+        "svalue_diff_pct": -90.34365245540715,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -89.53467658448012,
+        "gate_diff_pct": -89.9928964343951,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -89.87701339282603
+      },
+      "Kidney_R": {
+        "svalue": 0.4199916853953715,
+        "gate": 0.43657866895515024,
+        "mass_g": 194.17696478895564,
+        "gate_unc_pct": 0.20768933509203996,
+        "time_h": 3.658611111111111,
+        "t4_median": 5.09,
+        "t4_radot": {
+          "svalue": 4.2082469545819015,
+          "gate": 4.761820167442354
+        },
+        "svalue_diff_pct": -91.7486898743542,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -90.01979470482149,
+        "gate_diff_pct": -91.42281593408349,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -90.83168507832073
+      },
+      "Liver (no lesions)": {
+        "svalue": 0.13661643124149572,
+        "gate": 0.14414436784844276,
+        "mass_g": 1681.6701779604182,
+        "gate_unc_pct": 0.12123147280121618,
+        "time_h": 3.658611111111111,
+        "t4_median": 1.65,
+        "t4_radot": {
+          "svalue": 1.6242579924648188,
+          "gate": 1.5647241743071205
+        },
+        "svalue_diff_pct": -91.7202162883942,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -91.58899436694907,
+        "gate_diff_pct": -91.26397770615499,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -90.78787365752359
+      },
+      "Lesion1": {
+        "svalue": null,
+        "gate": 0.2390143199186577,
+        "gate_unc_pct": 1.0663146615308996,
+        "mass_g": 13.354029371313855,
+        "time_h": 3.658611111111111,
+        "t4_median": 3.27,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 3.363586523454
+        },
+        "gate_diff_pct": -92.69069358046919,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -92.89406357612533
+      },
+      "Lesion2": {
+        "svalue": null,
+        "gate": 0.7019563223235952,
+        "gate_unc_pct": 1.1562340170136363,
+        "mass_g": 3.993351894887239,
+        "time_h": 3.658611111111111,
+        "t4_median": 35.93,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 22.875663292078784
+        },
+        "gate_diff_pct": -98.04632250953634,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -96.93142745912569
+      },
+      "Lesion3": {
+        "svalue": null,
+        "gate": 0.31378739641693953,
+        "gate_unc_pct": 0.3899048684569806,
+        "mass_g": 75.82158234585233,
+        "time_h": 3.658611111111111,
+        "t4_median": 3.17,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 3.1853312040235364
+        },
+        "gate_diff_pct": -90.10134396161074,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -90.14898682998552
+      },
+      "Lesion4": {
+        "svalue": null,
+        "gate": 0.377609486869977,
+        "gate_unc_pct": 0.6280672874790316,
+        "mass_g": 24.79558658378994,
+        "time_h": 3.658611111111111,
+        "t4_median": 4.14,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 4.0764337376211826
+        },
+        "gate_diff_pct": -90.87899790169138,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -90.73676867637907
+      },
+      "Kidneys (total)": {
+        "svalue": 0.3965216288309036,
+        "gate": 0.4118243134028259,
+        "mass_g": 287.3873102469644,
+        "time_h": 3.658611111111111,
+        "t4_median": 4.6,
+        "t4_radot": {
+          "svalue": 3.9207127276857854,
+          "gate": 4.353401685152142
+        },
+        "svalue_diff_pct": -91.37996459063254,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -89.88649114659947,
+        "gate_diff_pct": -91.04729753472117,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -90.54017195777251
+      }
+    },
+    "scan2": {
+      "Liver": {
+        "svalue": 1.0521151506656437,
+        "gate": 1.0910949552457347,
+        "mass_g": 1925.472195188975,
+        "gate_unc_pct": 0.07831532514596898,
+        "time_h": 32.611111111111114,
+        "t4_median": 1.65,
+        "t4_radot": {
+          "svalue": 1.8078521150498552,
+          "gate": 1.6968728983910373
+        },
+        "svalue_diff_pct": -36.23544541420342,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -41.80303013133187,
+        "gate_diff_pct": -33.873033015410016,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -35.699665173490416
+      },
+      "Kidney_L": {
+        "svalue": 3.2837976880318256,
+        "gate": 3.3671976191286097,
+        "mass_g": 81.71511715686749,
+        "gate_unc_pct": 0.21836398988669786,
+        "time_h": 32.611111111111114,
+        "t4_median": 3.6,
+        "t4_radot": {
+          "svalue": 3.321717808451248,
+          "gate": 3.55878894580844
+        },
+        "svalue_diff_pct": -8.783397554671513,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -1.141581633543487,
+        "gate_diff_pct": -6.466732801983066,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": -5.3836102561093835
+      },
+      "Kidney_R": {
+        "svalue": 4.605797980286016,
+        "gate": 4.723175988784963,
+        "mass_g": 170.22170385942184,
+        "gate_unc_pct": 0.1280955367587248,
+        "time_h": 32.611111111111114,
+        "t4_median": 5.09,
+        "t4_radot": {
+          "svalue": 4.2082469545819015,
+          "gate": 4.761820167442354
+        },
+        "svalue_diff_pct": -9.51280981756354,
+        "svalue_in_iqr": true,
+        "svalue_vs_t4_radot_pct": 9.446950951185617,
+        "gate_diff_pct": -7.206758570040028,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": -0.8115421687196589
+      },
+      "Liver (no lesions)": {
+        "svalue": 0.9561366135636215,
+        "gate": 0.9966043527951762,
+        "mass_g": 1865.32804264909,
+        "gate_unc_pct": 0.08304566659853581,
+        "time_h": 32.611111111111114,
+        "t4_median": 1.65,
+        "t4_radot": {
+          "svalue": 1.6242579924648188,
+          "gate": 1.5647241743071205
+        },
+        "svalue_diff_pct": -42.052326450689606,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -41.133944361099935,
+        "gate_diff_pct": -39.59973619423174,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -36.30798519256692
+      },
+      "Lesion1": {
+        "svalue": null,
+        "gate": 2.4779185117504743,
+        "gate_unc_pct": 0.6439143025079468,
+        "mass_g": 12.89960771799433,
+        "time_h": 32.611111111111114,
+        "t4_median": 3.27,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 3.363586523454
+        },
+        "gate_diff_pct": -24.22267548163687,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -26.331060774796143
+      },
+      "Lesion2": {
+        "svalue": null,
+        "gate": 25.471931102585643,
+        "gate_unc_pct": 0.38239007540401015,
+        "mass_g": 3.5982227810423506,
+        "time_h": 32.611111111111114,
+        "t4_median": 35.93,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 22.875663292078784
+        },
+        "gate_diff_pct": -29.106787913761078,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 11.349475542446342
+      },
+      "Lesion3": {
+        "svalue": null,
+        "gate": 2.46793875290103,
+        "gate_unc_pct": 0.26072712218298266,
+        "mass_g": 77.69000042357774,
+        "time_h": 32.611111111111114,
+        "t4_median": 3.17,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 3.1853312040235364
+        },
+        "gate_diff_pct": -22.147042495235635,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -22.521753788627553
+      },
+      "Lesion4": {
+        "svalue": null,
+        "gate": 3.333586054974322,
+        "gate_unc_pct": 0.40321114868784247,
+        "mass_g": 24.575777721782522,
+        "time_h": 32.611111111111114,
+        "t4_median": 4.14,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 4.0764337376211826
+        },
+        "gate_diff_pct": -19.47859770593424,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -18.22297945851935
+      },
+      "Kidneys (total)": {
+        "svalue": 4.177010285310775,
+        "gate": 4.283367584075899,
+        "mass_g": 251.93682101628934,
+        "time_h": 32.611111111111114,
+        "t4_median": 4.6,
+        "t4_radot": {
+          "svalue": 3.9207127276857854,
+          "gate": 4.353401685152142
+        },
+        "svalue_diff_pct": -9.195428580200538,
+        "svalue_in_iqr": true,
+        "svalue_vs_t4_radot_pct": 6.5370144518665185,
+        "gate_diff_pct": -6.883313389654367,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": -1.6087213205044582
+      }
+    },
+    "scan3": {
+      "Liver": {
+        "svalue": 1.7091749063199682,
+        "gate": 1.762096788853824,
+        "mass_g": 1889.6218851930053,
+        "gate_unc_pct": 0.0722644766893475,
+        "time_h": 99.62361111111112,
+        "t4_median": 1.65,
+        "t4_radot": {
+          "svalue": 1.8078521150498552,
+          "gate": 1.6968728983910373
+        },
+        "svalue_diff_pct": 3.586357958785946,
+        "svalue_in_iqr": true,
+        "svalue_vs_t4_radot_pct": -5.458256674228346,
+        "gate_diff_pct": 6.793744779019639,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 3.843769944386022
+      },
+      "Kidney_L": {
+        "svalue": 3.9213496030138066,
+        "gate": 4.022345903153783,
+        "mass_g": 96.49412815525194,
+        "gate_unc_pct": 0.21334120057914427,
+        "time_h": 99.62361111111112,
+        "t4_median": 3.6,
+        "t4_radot": {
+          "svalue": 3.321717808451248,
+          "gate": 3.55878894580844
+        },
+        "svalue_diff_pct": 8.926377861494617,
+        "svalue_in_iqr": true,
+        "svalue_vs_t4_radot_pct": 18.051858379930753,
+        "gate_diff_pct": 11.731830643160656,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 13.025693976354603
+      },
+      "Kidney_R": {
+        "svalue": 5.674940757699704,
+        "gate": 5.833397363683869,
+        "mass_g": 154.3764653189872,
+        "gate_unc_pct": 0.14007878875541394,
+        "time_h": 99.62361111111112,
+        "t4_median": 5.09,
+        "t4_radot": {
+          "svalue": 4.2082469545819015,
+          "gate": 4.761820167442354
+        },
+        "svalue_diff_pct": 11.49195987622209,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": 34.85284535216926,
+        "gate_diff_pct": 14.605056260979765,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": 22.503520892454777
+      },
+      "Liver (no lesions)": {
+        "svalue": 1.5231898976431473,
+        "gate": 1.5796484979592202,
+        "mass_g": 1803.2566978200737,
+        "gate_unc_pct": 0.07791757788457376,
+        "time_h": 99.62361111111112,
+        "t4_median": 1.65,
+        "t4_radot": {
+          "svalue": 1.6242579924648188,
+          "gate": 1.5647241743071205
+        },
+        "svalue_diff_pct": -7.685460748900164,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -6.222416345835569,
+        "gate_diff_pct": -4.2637273964108875,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": 0.9537990079758529
+      },
+      "Lesion1": {
+        "svalue": null,
+        "gate": 3.541264016636191,
+        "gate_unc_pct": 0.6190734187756971,
+        "mass_g": 13.01442613531562,
+        "time_h": 99.62361111111112,
+        "t4_median": 3.27,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 3.363586523454
+        },
+        "gate_diff_pct": 8.29553567694774,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 5.282382122275164
+      },
+      "Lesion2": {
+        "svalue": null,
+        "gate": 40.12162165548752,
+        "gate_unc_pct": 0.33048495237459463,
+        "mass_g": 4.114006142775924,
+        "time_h": 99.62361111111112,
+        "t4_median": 35.93,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 22.875663292078784
+        },
+        "gate_diff_pct": 11.666077527101383,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 75.38998167270867
+      },
+      "Lesion3": {
+        "svalue": null,
+        "gate": 3.325608730853529,
+        "gate_unc_pct": 0.2603009387342345,
+        "mass_g": 77.45301095501632,
+        "time_h": 99.62361111111112,
+        "t4_median": 3.17,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 3.1853312040235364
+        },
+        "gate_diff_pct": 4.908792771404702,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 4.4038600021499175
+      },
+      "Lesion4": {
+        "svalue": null,
+        "gate": 4.534730698867963,
+        "gate_unc_pct": 0.3926495079244041,
+        "mass_g": 25.415484820491244,
+        "time_h": 99.62361111111112,
+        "t4_median": 4.14,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 4.0764337376211826
+        },
+        "gate_diff_pct": 9.534557943670618,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": 11.242595630027875
+      },
+      "Kidneys (total)": {
+        "svalue": 5.000444607039652,
+        "gate": 5.136799849770421,
+        "mass_g": 250.87059347423912,
+        "time_h": 99.62361111111112,
+        "t4_median": 4.6,
+        "t4_radot": {
+          "svalue": 3.9207127276857854,
+          "gate": 4.353401685152142
+        },
+        "svalue_diff_pct": 8.705317544340275,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": 27.539173470410883,
+        "gate_diff_pct": 11.669561951530905,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": 17.99508111760426
+      }
+    },
+    "scan4": {
+      "Liver": {
+        "svalue": 1.4901542338174847,
+        "gate": 1.5341368555954942,
+        "mass_g": 1914.6135862021506,
+        "gate_unc_pct": 0.06579410178569911,
+        "time_h": 193.2736111111111,
+        "t4_median": 1.65,
+        "t4_radot": {
+          "svalue": 1.8078521150498552,
+          "gate": 1.6968728983910373
+        },
+        "svalue_diff_pct": -9.687622192879708,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -17.573222864172678,
+        "gate_diff_pct": -7.022008751788222,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -9.590349574788327
+      },
+      "Kidney_L": {
+        "svalue": 2.2668967407541616,
+        "gate": 2.338062373710009,
+        "mass_g": 85.84262149709295,
+        "gate_unc_pct": 0.2530220427981025,
+        "time_h": 193.2736111111111,
+        "t4_median": 3.6,
+        "t4_radot": {
+          "svalue": 3.321717808451248,
+          "gate": 3.55878894580844
+        },
+        "svalue_diff_pct": -37.03064609016218,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -31.755288333445076,
+        "gate_diff_pct": -35.05382295249974,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -34.3017411452907
+      },
+      "Kidney_R": {
+        "svalue": 3.1989372808841554,
+        "gate": 3.293220351460952,
+        "mass_g": 176.30875048800348,
+        "gate_unc_pct": 0.14885826909785244,
+        "time_h": 193.2736111111111,
+        "t4_median": 5.09,
+        "t4_radot": {
+          "svalue": 4.2082469545819015,
+          "gate": 4.761820167442354
+        },
+        "svalue_diff_pct": -37.1525092164213,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -23.98408849553895,
+        "gate_diff_pct": -35.30018955872393,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -30.84114402350917
+      },
+      "Liver (no lesions)": {
+        "svalue": 1.3730657016394539,
+        "gate": 1.4190486150839,
+        "mass_g": 1846.5706299687272,
+        "gate_unc_pct": 0.06951564164608576,
+        "time_h": 193.2736111111111,
+        "t4_median": 1.65,
+        "t4_radot": {
+          "svalue": 1.6242579924648188,
+          "gate": 1.5647241743071205
+        },
+        "svalue_diff_pct": -16.78389687033612,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -15.465048778622881,
+        "gate_diff_pct": -13.997053631278789,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -9.309983293875268
+      },
+      "Lesion1": {
+        "svalue": null,
+        "gate": 3.1165191214667964,
+        "gate_unc_pct": 0.555088874215198,
+        "mass_g": 13.483652524296925,
+        "time_h": 193.2736111111111,
+        "t4_median": 3.27,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 3.363586523454
+        },
+        "gate_diff_pct": -4.6936048481101995,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": -7.34535592482678
+      },
+      "Lesion2": {
+        "svalue": null,
+        "gate": 36.83151125185922,
+        "gate_unc_pct": 0.29384473652375687,
+        "mass_g": 4.147583715355277,
+        "time_h": 193.2736111111111,
+        "t4_median": 35.93,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 22.875663292078784
+        },
+        "gate_diff_pct": 2.509076682046252,
+        "gate_in_iqr": true,
+        "gate_vs_t4_radot_pct": 61.007402415356246
+      },
+      "Lesion3": {
+        "svalue": null,
+        "gate": 2.4765251933285937,
+        "gate_unc_pct": 0.2566545697804886,
+        "mass_g": 77.78482930678179,
+        "time_h": 193.2736111111111,
+        "t4_median": 3.17,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 3.1853312040235364
+        },
+        "gate_diff_pct": -21.876176866605878,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -22.25219185369539
+      },
+      "Lesion4": {
+        "svalue": null,
+        "gate": 3.101646777510835,
+        "gate_unc_pct": 0.4086678213381421,
+        "mass_g": 25.029065852938324,
+        "time_h": 193.2736111111111,
+        "t4_median": 4.14,
+        "t4_radot": {
+          "svalue": null,
+          "gate": 4.0764337376211826
+        },
+        "gate_diff_pct": -25.08099571229867,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -23.912738998161366
+      },
+      "Kidneys (total)": {
+        "svalue": 2.893736500508786,
+        "gate": 2.9804496643074843,
+        "mass_g": 262.15137198509643,
+        "time_h": 193.2736111111111,
+        "t4_median": 4.6,
+        "t4_radot": {
+          "svalue": 3.9207127276857854,
+          "gate": 4.353401685152142
+        },
+        "svalue_diff_pct": -37.09268477154812,
+        "svalue_in_iqr": false,
+        "svalue_vs_t4_radot_pct": -26.19361066484398,
+        "gate_diff_pct": -35.20761599331556,
+        "gate_in_iqr": false,
+        "gate_vs_t4_radot_pct": -31.53745324092867
+      }
+    }
+  }
+}

@@ -14,6 +14,9 @@ For each patient, VOI and time-integration method (METHODS), the radot chain fit
   of that time point, then `radot integrate` of the VOI mean dose rate (mass-weighted, CT of each time
   point) with the same method. The dose-rate images are written next to the converted data (never
   committed).
+- every VOI, fit after with Monte Carlo (when run_gate.py --scan k has run for the 4 time points):
+  `gate_fit_after` = as `ldm_fit_after`, with the GATE map of each time point
+  (`radot dose -m ldm --dose-rate --dose-rate-map`).
 
 Compared with the participants' T4 doses (challenge_stats.json), and the TIA with the TIA of the
 challenge map (T5, made by the organisers). Writes results/t4_radot.json and prints a table. Run
@@ -37,6 +40,7 @@ from cases import (  # noqa: E402
     challenge_stats,
     ct_path,
     dose_rate_path,
+    gate_dose_rate_path,
     has_t4_nifti,
     mask_path,
     nifti_dir,
@@ -47,6 +51,7 @@ from radot.dose import compute_roi_dose_file, compute_roi_dose_tia_table  # noqa
 from radot.integrate import integrate_rois  # noqa: E402
 from radot.log import configure_logging  # noqa: E402
 from radot.resampling import resample_image  # noqa: E402
+from run_gate import gate_map_on_source_grid, has_gate  # noqa: E402
 
 # label -> radot integrate options (4 time points: f2 with the noise estimated; f4a without SE)
 METHODS = {
@@ -56,7 +61,7 @@ METHODS = {
     "trapezoid extrap/fit2": {"model": "trapezoid", "head": "extrap", "tail": "fit", "tail_points": 2},
 }
 T5_RESULTS = RESULTS_DIR / "t5_radot.json"
-DOSES = ("svalue", "ldm_scaled", "ldm_fit_after")
+DOSES = ("svalue", "ldm_scaled", "ldm_fit_after", "gate_fit_after")
 
 
 def read_mask(path: Path) -> np.ndarray:
@@ -82,9 +87,35 @@ def dose_rate_images(name: str):
     return [sitk.ReadImage(str(x)) for x in paths], paths
 
 
-def voi_t4(spects, spect_paths, masks, ct, roi, is_organ, sex, t5_voi, rates, rate_paths, cts):
-    """TIA and doses of one VOI for every method. masks: one boolean array per scan; rates: the dose-rate
-    images, cts: the CT of each time point on its SPECT grid (fit after)."""
+def gate_dose_rate_images(name: str):
+    """GATE dose rate (Gy/h) at each time point: the map of run_gate.py --scan k (SPECT k as source, CT of
+    time point k) scaled to the SPECT total. None when a map is missing. Returns (images, paths)."""
+    if not all(has_gate(name, k) for k in SCANS):
+        return None
+    paths = []
+    for k in SCANS:
+        out = gate_dose_rate_path(name, k)
+        if not out.exists():
+            compute_roi_dose_file(image_path=spect_path(name, k), method="ldm", ct_path=ct_path(name, k),
+                                  resample_target="like_activity", dose_rate=True,
+                                  dose_rate_map_path=gate_map_on_source_grid(name, k), output_path=out)
+        paths.append(out)
+    return [sitk.ReadImage(str(x)) for x in paths], paths
+
+
+def fit_after(rates, rate_paths, labels, roi, cts, opts) -> dict:
+    """radot integrate of the VOI mean dose rate (mass-weighted with the CT of each time point)."""
+    try:
+        return integrate_rois(rates, labels, image_paths=rate_paths, labels_map={1: roi}, rois=[roi], ct=cts,
+                              **opts)["rois"][roi]
+    except ValueError as e:
+        return {"failed": str(e)}
+
+
+def voi_t4(spects, spect_paths, masks, ct, roi, is_organ, sex, t5_voi, rates, rate_paths, cts, gate_rates):
+    """TIA and doses of one VOI for every method. masks: one boolean array per scan; rates: the LDM dose-rate
+    images, cts: the CT of each time point on its SPECT grid (fit after); gate_rates: (images, paths) of the
+    GATE dose rates, or None."""
     labels = [label_image(m, s) for m, s in zip(masks, spects)]
     out = {}
     for label, opts in METHODS.items():
@@ -93,11 +124,7 @@ def voi_t4(spects, spect_paths, masks, ct, roi, is_organ, sex, t5_voi, rates, ra
         except ValueError as e:
             out[label] = {"failed": str(e)}
             continue
-        try:
-            after = integrate_rois(rates, labels, image_paths=rate_paths, labels_map={1: roi}, rois=[roi], ct=cts,
-                                   **opts)["rois"][roi]
-        except ValueError as e:
-            after = {"failed": str(e)}
+        after = fit_after(rates, rate_paths, labels, roi, cts, opts)
         r = doc["rois"][roi]
         res = {
             "tia_mbq_h": r["tia_mbq_h"],
@@ -113,6 +140,12 @@ def voi_t4(spects, spect_paths, masks, ct, roi, is_organ, sex, t5_voi, rates, ra
         }
         if "failed" in after:
             res["ldm_fit_after_failed"] = after["failed"]
+        if gate_rates is not None:
+            g = fit_after(*gate_rates, labels, roi, cts, opts)
+            res["gate_fit_after"] = g.get("mean_dose_gy")
+            res["gate_fit_after_se"] = g.get("mean_dose_se_gy")
+            if "failed" in g:
+                res["gate_fit_after_failed"] = g["failed"]
         if is_organ:
             d = compute_roi_dose_tia_table(doc, labels[0], labels_map={1: roi}, ct_image=ct,
                                            method_params={"phantom": sex}, rois=[roi])[roi]
@@ -133,7 +166,7 @@ def run_patient(name: str, t5: dict) -> dict:
     rates, rate_paths = dose_rate_images(name)
     cts = [resample_image(sitk.ReadImage(str(ct_path(name, k))), image_type="ct", reference_image=s)
            for k, s in zip(SCANS, spects)]
-    extra = (rates, rate_paths, cts)
+    extra = (rates, rate_paths, cts, gate_dose_rate_images(name))
     results = {}
     for v in p.organs:
         roi = ORGAN_NAMES[v]
@@ -164,11 +197,13 @@ def run_patient(name: str, t5: dict) -> dict:
             "svalue": (a["svalue"] * ml + b["svalue"] * mr) / (ml + mr),
             "ldm_scaled": (a["ldm_scaled"] * ml + b["ldm_scaled"] * mr) / (ml + mr),
             "ldm_fit_after": None,
+            "gate_fit_after": None,
         }
-        if a["ldm_fit_after"] is not None and b["ldm_fit_after"] is not None:
-            # mass-weighted with the masses of each time point: mean over the time points of the masses
-            wl, wr = float(np.mean(a["masses_g"])), float(np.mean(b["masses_g"]))
-            total[label]["ldm_fit_after"] = (a["ldm_fit_after"] * wl + b["ldm_fit_after"] * wr) / (wl + wr)
+        for dose in ("ldm_fit_after", "gate_fit_after"):
+            if a.get(dose) is not None and b.get(dose) is not None:
+                # mass-weighted with the masses of each time point: mean over the time points of the masses
+                wl, wr = float(np.mean(a["masses_g"])), float(np.mean(b["masses_g"]))
+                total[label][dose] = (a[dose] * wl + b[dose] * wr) / (wl + wr)
     results["Kidneys (total)"] = total
     return results
 
@@ -191,7 +226,7 @@ def compare(all_results: dict) -> dict:
 
 def print_table(all_results: dict) -> None:
     print(f"\n{'Pat.':4} {'VOI':19} {'method':22} {'TIA vs map':>10} {'svalue (Gy)':>15} {'ldm* (Gy)':>15} "
-          f"{'ldm after (Gy)':>15} {'T4 median [IQR] (Gy)':>22}")
+          f"{'ldm after (Gy)':>15} {'gate after (Gy)':>15} {'T4 median [IQR] (Gy)':>22}")
     for name, results in all_results.items():
         pid = PATIENTS[name].challenge_id
         for voi, per_method in results.items():
@@ -209,10 +244,10 @@ def print_table(all_results: dict) -> None:
                     return f"{r[k]:.2f} ({r[k + '_diff_pct']:+.0f}%){'' if r[k + '_in_iqr'] else ' *'}"
 
                 print(f"{pid:4} {voi:19} {label:22} {r['tia_vs_t5_map_pct']:+9.1f}% {cell('svalue'):>15} "
-                      f"{cell('ldm_scaled'):>15} {cell('ldm_fit_after'):>15} {iqr:>22}")
+                      f"{cell('ldm_scaled'):>15} {cell('ldm_fit_after'):>15} {cell('gate_fit_after'):>15} {iqr:>22}")
     print("(TIA vs map: radot T4 TIA vs the TIA of the challenge map in the VOI; ldm*: T5 radot LDM dose x "
-          "TIA ratio; ldm after: LDM dose rate per time point with its CT, then integrated; * outside the "
-          "participants' interquartile range)")
+          "TIA ratio; ldm after: LDM dose rate per time point with its CT, then integrated; gate after: the same "
+          "with the GATE map of each time point; * outside the participants' interquartile range)")
 
 
 def main() -> None:

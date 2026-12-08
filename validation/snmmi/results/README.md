@@ -1,6 +1,7 @@
 # radot results on the SNMMI challenge data
 
-`t5_radot.json` (task 5, written by `t5.py`) and `t4_radot.json` (task 4, written by `t4.py`): radot
+`t5_radot.json` (task 5, written by `t5.py`), `t4_radot.json` (task 4, written by `t4.py`) and
+`stp_radot.json` (single time point at each scan, written by `stp.py`): radot
 values per patient and VOI (activities, TIA, masses, doses, differences with the participants). No image,
 mask or voxel-level output.
 
