@@ -9,7 +9,7 @@ Evaluation of radot with the data of the SNMMI 2021 177Lu Dosimetry Challenge (2
 | `cases.py` | Patients, VOIs, data layout, access to the participants' statistics (single source of truth) |
 | `challenge_stats.json` | Participants' absorbed doses per task, patient and VOI (mean, quartiles, QCD), parsed from Supplemental Table 1 |
 | `prepare_data.py` | Extracts the Deep Blue zips and converts the images and masks to NIfTI with radot |
-| `run_gate.py` | Optional: OpenGATE Monte Carlo dose-rate map with the TIA map as source (needs opengate) |
+| `run_gate.py` | Optional: OpenGATE Monte Carlo dose-rate map with the TIA map as source (needs opengate with the decay data fix; ICRP 107 decay data and radot's densities, as the p142 references) |
 | `t5.py` | Task 5: doses from the provided TIA map and VOIs (`svalue`, `ldm`, and `gate` when the map exists), compared with the participants |
 | `t4.py` | Task 4: `radot integrate` per VOI on the 4 SPECT (VOIs of each scan), then the dose (organs: `svalue` on the TIA table; lesions: T5 `ldm` dose × TIA ratio); and fit after (LDM dose rate at each time point with its CT, then `radot integrate`; the dose-rate images are written next to the converted data, never committed), compared with the participants and the challenge TIA map |
 | `test_snmmi.py` | Tests (the T5 test is skipped without the data) |
