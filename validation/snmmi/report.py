@@ -357,8 +357,9 @@ def render(t5, t4=None):
     if has_gate:
         lines += [
             "- **`gate`**: [OpenGATE](https://github.com/OpenGATE/opengate) Monte Carlo (`opengate_dose_rate`, "
-            "Lu-177, electrons and photons) with the TIA map as source and the CT on the TIA grid; the "
-            "dose-rate map is used with `radot dose --dose-rate-map` (dose = map × TIA / simulated activity). "
+            "Lu-177, electrons and photons, ICRP 107 decay data: β spectrum, conversion and Auger electrons, "
+            "X-rays) with the TIA map as source and the CT on the TIA grid, with radot's CT density "
+            "(1 + HU/1000, same VOI masses as radot); the dose-rate map is used with `radot dose --dose-rate-map` (dose = map × TIA / simulated activity). "
             "Includes the photon self- and cross-doses. GATE unc.: statistical uncertainty (one standard "
             "deviation) of the VOI mean.",
         ]
@@ -398,10 +399,11 @@ def render(t5, t4=None):
         f"the largest of T5) matches two liver definitions: the VOI as given gives {liver_a['svalue']:.2f} Gy "
         f"(median {c['median']:.2f} Gy), the liver without the lesions {liver_a_nl['svalue']:.2f} Gy "
         f"(Q1 {c['q1']:.2f} Gy). For B the lesions inside the liver are small.",
-        "- The doses of A are a few percent below the median, those of B close to it. "
+        "- The `svalue` and `ldm` doses of A are a few percent below the median, those of B close to it. "
         + (
-            "The Monte Carlo (`gate`, with photons and cross-doses) is as low as `svalue`: the cause is "
-            "not the dose model but most likely the mass convention (see [Effect of the mass](#effect-of-the-mass))."
+            "The Monte Carlo (`gate`) is a few percent higher: A close to the median, B a little above. "
+            "It adds the cross-doses from the neighbouring VOIs, not included in `svalue`. The mass "
+            "convention moves the doses as much (see [Effect of the mass](#effect-of-the-mass))."
             if has_gate
             else "Possible causes: the mass convention (see [Effect of the mass](#effect-of-the-mass)), the "
             "cross-doses from neighbouring organs (not included in `svalue`), the phantom."
