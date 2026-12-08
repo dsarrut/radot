@@ -37,6 +37,7 @@ def compute_roi_dose_file(
     timepoints: Optional[List[Any]] = None,
     dose_rate_map_path: Optional[Union[str, Path]] = None,
     dose_rate_map_activity_mbq: Optional[float] = None,
+    kinetics_path: Optional[Union[str, Path]] = None,
 ) -> Any:
     # 0. Check if image_path is actually a JSON config file
     from radot.integrate import is_integrate_file
@@ -61,7 +62,7 @@ def compute_roi_dose_file(
             output_path=output_path, resample_target=resample_target, verbose=verbose,
             hu_threshold=hu_threshold, dose_rate=dose_rate, cascade=cascade,
             dose_rate_map_path=dose_rate_map_path, dose_rate_map_activity_mbq=dose_rate_map_activity_mbq,
-            method_params=method_params,
+            kinetics_path=kinetics_path, method_params=method_params,
         )
         merged, _ = merge_dose_config(given, load_dose_config(config), given_source="argument")
         timepoints, image_path, labels_path = merged["timepoints"], merged["image_path"], merged["labels_path"]
@@ -71,6 +72,7 @@ def compute_roi_dose_file(
         dose_rate, cascade = merged["dose_rate"], merged["cascade"]
         dose_rate_map_path = merged["dose_rate_map_path"]
         dose_rate_map_activity_mbq = merged["dose_rate_map_activity_mbq"]
+        kinetics_path = merged["kinetics_path"]
         method_params = merged["method_params"]
 
     # defaults, after the config
@@ -85,6 +87,9 @@ def compute_roi_dose_file(
 
     if isinstance(image_path, (str, Path)) and is_integrate_file(image_path):
         from radot.dose.tia_table import check_tia_table_options, compute_roi_dose_tia_table
+
+        if kinetics_path is not None:
+            raise ValueError("--kinetics goes with the activity image of one time point, not a ROI TIA table.")
 
         if timepoints is not None:
             raise ValueError("A ROI TIA table already integrates the time points: no 'timepoints'.")
@@ -107,6 +112,8 @@ def compute_roi_dose_file(
 
     # Multi-timepoint (MTP) dispatch
     if timepoints is not None or isinstance(image_path, (list, tuple)):
+        if kinetics_path is not None:
+            raise ValueError("--kinetics goes with the activity image of one time point (the map's).")
         if dose_rate_map_path is not None:
             raise ValueError("A dose-rate map cannot be used with multiple time points.")
         check_unused_options(
@@ -384,6 +391,7 @@ def compute_roi_dose_file(
         cascade=cascade,
         dose_rate_map_path=dose_rate_map_path,
         dose_rate_map_activity_mbq=dose_rate_map_activity_mbq,
+        kinetics=Path(kinetics_path) if kinetics_path is not None else None,
     )
 
     if method_key == "ldm":

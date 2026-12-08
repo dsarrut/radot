@@ -26,6 +26,7 @@ DOSE_CONFIG_KEYS = (
     "cascade",
     "dose_rate_map_path",
     "dose_rate_map_activity_mbq",
+    "kinetics_path",
 )
 
 
@@ -142,6 +143,10 @@ def load_dose_config(
         res["dose_rate_map_path"] = resolve_path(drm)
     if raw_data.get("dose_rate_map_activity_mbq") is not None:
         res["dose_rate_map_activity_mbq"] = float(raw_data["dose_rate_map_activity_mbq"])
+    # ROI kinetics table (radot integrate) for the hybrid with a dose-rate map
+    kin = raw_data.get("kinetics_path") or raw_data.get("kinetics")
+    if kin is not None:
+        res["kinetics_path"] = resolve_path(kin)
 
     # Output path
     out = raw_data.get("output_path") or raw_data.get("output")
