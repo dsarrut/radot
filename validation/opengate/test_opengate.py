@@ -12,6 +12,7 @@ from benchmarks import (
     CASES,
     CROSS_TARGETS,
     PHOTON_UNCERTAINTY_RATIO_RANGE,
+    RADOT_MAP_UNCERTAINTY_RATIO_RANGE,
     Case,
     cross_dose,
     is_distant,
@@ -146,6 +147,38 @@ def test_new_simulation_matches_stored(isotope, organ, data_dir, gate_dir):
     sigma = (unc**2 + stored["uncertainty_estimate_fraction"] ** 2) ** 0.5
     diff = abs(rate - ref) / ref
     assert diff < 3 * sigma, f"{isotope} {name}: new {rate:.4e} vs stored {ref:.4e} Gy/s, {diff:.2%} > 3 x {sigma:.2%}"
+
+
+def test_radot_map_uncertainty_matches_batches(data_dir):
+    # radot --dose-rate-map-uncertainty with the merged OpenGATE uncertainty image vs the uncertainty
+    # measured with independent simulations (batch_uncertainty.py): never far too low, the liver
+    # self-dose overestimated (photon model on an electron dose)
+    if data_dir is None:
+        pytest.skip("needs --opengate=images")
+    import SimpleITK as sitk
+    from radot.dose import compute_roi_dose
+
+    bench = load_benchmark("Lu177")
+    batches = json.loads((BENCH_DIR / "p142_lu177_batch_uncertainty.json").read_text())
+    scale = np.sqrt(float(bench["total_activity_bq"]) / batches["activity_bq_per_batch"])
+    activity, _, ct = organ_images(bench, 0.0, data_dir)
+    out = gate_output_dir("Lu177", data_dir)
+    rate_map = sitk.ReadImage(str(out / "output_dose.mhd"))
+    unc = sitk.ReadImage(str(out / "output_dose_uncertainty.mhd"))
+    lo, hi = RADOT_MAP_UNCERTAINTY_RATIO_RANGE
+    for organ in ORGANS:
+        name = organ or "Liver"
+        labels = sitk.GetImageFromArray(organ_mask(data_dir, organ).astype(np.uint16))
+        labels.CopyInformation(activity)
+        res = compute_roi_dose(
+            image=activity, labels=labels, labels_map={1: name}, ct_image=ct, method="madsen2018",
+            isotope="Lu177", method_params={name: {"teff": bench["teff_h"]}}, dose_rate_map=rate_map,
+            dose_rate_map_activity_mbq=bench["total_activity_bq"] / 1e6, dose_rate_map_uncertainty=unc,
+        )[name]
+        ratio = res["map_unc_rel"] * scale / batches["organs"][organ or bench["roi_name"]]["measured_uncertainty_fraction"]
+        assert lo <= ratio <= hi, f"{name}: ratio {ratio:.2f} not in [{lo}, {hi}]"
+        if not organ:
+            assert ratio >= 1.0, "the self-dose estimate must not be below the measurement"
 
 
 @pytest.mark.parametrize("organ", ORGANS, ids=lambda o: o or "Liver")
