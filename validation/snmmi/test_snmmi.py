@@ -96,7 +96,7 @@ def test_t4_reproduces_the_stored_results(t4_results):
                 if "failed" not in a:
                     assert a["tia_mbq_h"] == pytest.approx(b["tia_mbq_h"], rel=1e-6), (name, voi, label)
                     assert (a["ldm_fit_after"] is None) == (b["ldm_fit_after"] is None), (name, voi, label)
-                    for k in ("ldm_fit_after", "gate_fit_after"):
+                    for k in ("ldm_fit_after", "gate_fit_after", "gate_hybrid"):
                         assert (a.get(k) is None) == (b.get(k) is None), (name, voi, label, k)
                         if a.get(k) is not None:
                             assert a[k] == pytest.approx(b[k], rel=1e-5), (name, voi, label, k)
@@ -139,6 +139,25 @@ def test_t4_gate_fit_after(t4_results):
             r = per["f4a"]
             d = 100 * (r["gate_fit_after"] / r["ldm_fit_after"] - 1)
             assert lo < d < hi, (name, voi, d)
+
+
+def test_t4_gate_hybrid(t4_results):
+    """Hybrid (one GATE map at scan k + the VOI kinetics, --kinetics) vs the fit after with a GATE map at
+    every scan: equal once corrected for the VOI mass of scan k (the hybrid takes the geometry of one scan),
+    and nearly the same whichever the scan."""
+    from run_gate import has_gate
+
+    if not all(has_gate(n, k) for n in PATIENTS for k in (1, 2, 3, 4)):
+        pytest.skip("no GATE map per scan (run_gate.py --scan k)")
+    for name, results in t4_results.items():
+        for voi, per in results.items():
+            r = per["f4a"]
+            if not r.get("masses_g"):
+                continue
+            mean = sum(r["masses_g"]) / len(r["masses_g"])
+            c = [100 * (h / r["gate_fit_after"] * mk / mean - 1) for h, mk in zip(r["gate_hybrid"], r["masses_g"])]
+            assert max(abs(x) for x in c) < 6.0, (name, voi, c)
+            assert max(c) - min(c) < 3.0, (name, voi, c)
 
 
 @pytest.fixture(scope="module")

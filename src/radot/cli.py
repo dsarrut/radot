@@ -732,6 +732,7 @@ def dose_list():
         "         madsen2018:    Dose = Ddot(t) * exp(k t) / k\n"
         "         ldm:           Dose = Ddot(t) * exp(lambda t) / lambda (physical decay)\n"
         "         svalue, ldm on a TIA image: Dose = map * TIA / map activity\n"
+        "         --kinetics tia_rois.json (hybrid): Dose = Ddot(t) * TIA / A(t) per ROI (TIA from the table)\n"
         "         Ddot(t) = map * (image total activity) / (map activity)\n"
     )
 
@@ -819,6 +820,13 @@ def dose_list():
     "Default: sidecar 'source_activity_mbq', else the map is an absolute dose rate.",
 )
 @click.option(
+    "--kinetics",
+    "kinetics_path",
+    type=click.Path(exists=True, path_type=Path),
+    help="Hybrid with --dose-rate-map: ROI TIA table (radot integrate) giving the ROI kinetics; the map and "
+    "the image are one of its time points. D = Ddot(t) * TIA / A(t) per ROI. Sets the method (kinetics).",
+)
+@click.option(
     "-o",
     "--output",
     "output_path",
@@ -867,6 +875,7 @@ def dose(
     cascade,
     dose_rate_map_path,
     dose_rate_map_activity,
+    kinetics_path,
 ):
     """Compute absorbed doses for specified regions of interest (ROI)."""
     from radot.dose import compute_roi_dose_file, load_dose_config
@@ -958,6 +967,7 @@ def dose(
         "cascade": cascade if param_from_cli("cascade") else None,
         "dose_rate_map_path": dose_rate_map_path,
         "dose_rate_map_activity_mbq": dose_rate_map_activity,
+        "kinetics_path": kinetics_path,
         "method_params": cli_method_params,
     }
     merged, _ = merge_dose_config(cli_values, config_dict, given_source="option")
@@ -966,6 +976,11 @@ def dose(
     image_path, labels_path, ct_path = merged["image_path"], merged["labels_path"], merged["ct_path"]
     method, isotope, output_path = merged["method"], merged["isotope"], merged["output_path"]
     method_params = merged["method_params"]
+    if merged["kinetics_path"] is not None:
+        # --kinetics is the time integration: the method is 'kinetics' (given or not), no other
+        if method is not None and method.lower() != "kinetics":
+            raise click.UsageError(f"--kinetics sets the time integration: remove -m {method}.")
+        method = "kinetics"
     if not image_path and not timepoints:
         raise click.UsageError(
             "Missing required activity image path (provide via argument or config file)."
@@ -1008,6 +1023,7 @@ def dose(
             timepoints=timepoints,
             dose_rate_map_path=merged["dose_rate_map_path"],
             dose_rate_map_activity_mbq=merged["dose_rate_map_activity_mbq"],
+            kinetics_path=merged["kinetics_path"],
         )
     except Exception as e:
         handle_cli_exception(e)

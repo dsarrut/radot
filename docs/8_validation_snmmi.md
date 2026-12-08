@@ -185,6 +185,33 @@ Findings:
 - The challenge TIA map and the participants differ: for some lesions the map TIA is far from radot while the radot dose is at the participants' median. The map is one time integration among others, not a reference.
 - Refused (radot does not extrapolate silently): A Liver (no lesions) (trapezoid extrap/fit2): ROI 'Liver': Tail fit on the last 2 points slower than the physical decay (Teff 222.3 h > T_phys 159.5 h): use tail 'phys'.
 
+### Hybrid: one Monte Carlo map and the VOI kinetics
+
+One GATE map at time point k (SPECT and CT of scan k as source) and the VOI kinetics of the `radot integrate` table: `radot dose spect_k.nii.gz -l labels_k --ct ct_k --dose-rate-map gate_k.mhd --kinetics tia_rois.json`, D = Ḋ(t_k) · TIA / A(t_k) per VOI. One simulation instead of one per time point. Difference (%) with the fit after with the GATE map of every time point (`f4a`); in brackets, corrected for the VOI mass of scan k (× m_k / mean of the 4 masses):
+
+| Patient | VOI | Scan 1 | Scan 2 | Scan 3 | Scan 4 |
+|---|---|--:|--:|--:|--:|
+| A | Liver | +7 (+2) | +0 (+2) | +6 (+2) | -4 (+2) |
+| A | Liver (no lesions) | +5 (+0) | -1 (+1) | +6 (+2) | -5 (+1) |
+| A | Spleen | -7 (-4) | -12 (-5) | -1 (-5) | +4 (-5) |
+| A | Kidney_L | +5 (+1) | +2 (+0) | -3 (+1) | -2 (+0) |
+| A | Kidney_R | -5 (-1) | +2 (-2) | -3 (-1) | +2 (-1) |
+| A | Kidneys (total) | -0 | +2 | -3 | +0 |
+| A | Lesion1 | +2 (+0) | -1 (+0) | -0 (+0) | -0 (-0) |
+| A | Lesion2 | +1 (-1) | -2 (+1) | +2 (+1) | +1 (-0) |
+| B | Liver | +14 (+4) | -1 (+2) | +0 (+2) | -1 (+2) |
+| B | Liver (no lesions) | +9 (+2) | -3 (+1) | +0 (+0) | -2 (+0) |
+| B | Kidney_L | -5 (-1) | +7 (-2) | -9 (-2) | +2 (-2) |
+| B | Kidney_R | -13 (-3) | -2 (-4) | +8 (-4) | -5 (-4) |
+| B | Kidneys (total) | -11 | +1 | +1 | -3 |
+| B | Lesion1 | +1 (+2) | +2 (-1) | +2 (+0) | -3 (-1) |
+| B | Lesion2 | +1 (+2) | +13 (+3) | -2 (+2) | -2 (+3) |
+| B | Lesion3 | +4 (+2) | -0 (+0) | +0 (+0) | -0 (+0) |
+| B | Lesion4 | +2 (+2) | +1 (-0) | -2 (-0) | +0 (+0) |
+
+- Organs: -13 to +14 %, -5 to +4 % once corrected for the mass of scan k, and almost the same whichever the scan of the map (at most 2.4 % between scans). The hybrid takes the geometry of one scan: its difference with the fit after is the change of the VOI between scans (each VOI is drawn again), not the method.
+- Lesions: -3 to +13 %, -1 to +3 % once corrected for the mass of scan k.
+
 ## Single time point at each scan, S-value and Monte Carlo
 
 One SPECT/CT only, `radot dose -m hanscheid2018` (D = Ḋ(t) · 2t / ln 2, Hänscheid 2018: meant for a late time point) on each of the 4 scans with the VOIs and CT of that scan, with two dose-rate engines: `svalue` (VOI activity × OpenDose self S-value, organs only) and `gate` (OpenGATE map with that SPECT as source, `--dose-rate-map`; every VOI, cross-doses included). The same time model with two engines: their difference is the engine; the difference with T4 is the time model (one point instead of four). Compared with the participants' T4 median (no STP task in the challenge).
@@ -223,6 +250,7 @@ Findings:
 - The **dose step** on real images: TIA image as input, VOI masses from the CT, OpenDose S-values with mass scaling, local deposition, and an external Monte Carlo dose-rate map (`--dose-rate-map`).
 - Agreement with the community: radot falls in the narrow spread of the T5 participants (QCD 3–7 % for these targets).
 - The **time integration** on real serial SPECT/CT (T4): `radot integrate` per VOI, fit first (TIA, then `radot dose` on the table) and fit after (LDM dose rate at each time point with its CT, then integrated).
+- The **hybrid** with a Monte Carlo map: one GATE map at one time point and the VOI kinetics (`--kinetics`), against the fit after with a GATE map at every time point.
 - The **single time point** with two engines on real SPECT/CT: S-value and an OpenGATE map per scan (`--dose-rate-map`), at each of the 4 time points.
 
 ## What this does not validate
