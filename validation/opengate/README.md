@@ -165,14 +165,15 @@ All commands run in `p142/data/`.
 
 The images and OpenGATE outputs are not in git. They are published on Zenodo (CC-BY-4.0):
 [doi:10.5281/zenodo.23696023](https://doi.org/10.5281/zenodo.23696023) (all versions). The download uses
-version 1.2, [10.5281/zenodo.23809698](https://doi.org/10.5281/zenodo.23809698): the Lu-177, Y-90 and I-131
-references with bremsstrahlung (step 4). Earlier versions do not match the benchmark JSONs: 1.1
-([10.5281/zenodo.23702111](https://doi.org/10.5281/zenodo.23702111)) lacks the bremsstrahlung (Y-90
-cross-doses 10 to 140 times too low), 1.0 ([10.5281/zenodo.23696024](https://doi.org/10.5281/zenodo.23696024))
-also lacks the electron and photon images. A folder with an earlier version is downloaded again (no
-`reference.json` in the VRT outputs).
+version 1.3, [10.5281/zenodo.24968925](https://doi.org/10.5281/zenodo.24968925): the Lu-177, Y-90 and I-131
+references with the decay data fix and radot's densities (step 4). Earlier versions do not match the
+benchmark JSONs: 1.2 ([10.5281/zenodo.23809698](https://doi.org/10.5281/zenodo.23809698)) has the old
+β spectra and the Schneider densities, 1.1 ([10.5281/zenodo.23702111](https://doi.org/10.5281/zenodo.23702111))
+also lacks the bremsstrahlung (Y-90 cross-doses 10 to 140 times too low), 1.0
+([10.5281/zenodo.23696024](https://doi.org/10.5281/zenodo.23696024)) also lacks the electron and photon
+images. A folder with an earlier version is downloaded again (no density table in `reference.json`).
 
-The zip contains the cropped trunk CT (4 mm), the liver and organ label images, the material tables and,
+The zip contains the cropped trunk CT (4 mm), the liver and organ label images, `radot_density_table.txt`, the material tables (Ac-225) and,
 for each radionuclide, the OpenGATE dose rate, its uncertainty and the simulation statistics; for the
 VRT simulations (Lu-177, Y-90, I-131), also the electron (`e/`) and photon (`gamma_tle/`) parts, used to
 estimate the uncertainty of the organ means (step 6), and `reference.json` (simulated activity, opengate

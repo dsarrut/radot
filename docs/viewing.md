@@ -86,7 +86,7 @@ vvv dose_ldm.nii.gz gate_dose_rate.mhd -s
 
 For example the radot LDM and an OpenGATE map (see [external dose-rate map](6c_dose_voxel.md#2-external-dose-rate-map-monte-carlo)): the photons and the cross-doses appear outside the uptake organs in the Monte Carlo map only. The OpenGATE map is per simulated activity (e.g. Gy/s for 1 MBq): use the **Scale** of the Dose tool, or the max normalisation, to compare the shapes.
 
-The images on this page: p142 CT and TotalSegmentator labels from the radot OpenGATE validation data ([Zenodo](https://doi.org/10.5281/zenodo.23809698), CC-BY 4.0), with a synthetic Lu-177 SPECT (uptake in the liver, kidneys and spleen) and its radot LDM dose; coronal slices.
+The images on this page: p142 CT and TotalSegmentator labels from the radot OpenGATE validation data ([Zenodo](https://doi.org/10.5281/zenodo.23696023), CC-BY 4.0), with a synthetic Lu-177 SPECT (uptake in the liver, kidneys and spleen) and its radot LDM dose; coronal slices.
 
 ---
 
