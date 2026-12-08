@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Build, and optionally run, the opengate_jobs campaigns of a p142 dose-rate simulation (VRT: electron
-and photon runs). Run in p142/data/ (inputs downloaded with download_data.py).
+and photon runs; analog, Ac225: one run of the ion and its decay chain). Run in p142/data/ (inputs
+downloaded with download_data.py).
 
 Build only, e.g. to run the jobs on a cluster; writes campaigns/<radionuclide>/<part>/simulation.json,
 with the input paths relative to it:
@@ -37,6 +38,14 @@ Decay data: the configuration gives the database ("database": "icrp107", as rado
 than the decay data fix (OpenGATE PRs #1298, #1299, #1305: beta spectra 5 % too hard and 5 % too many,
 no conversion and Auger electrons, no X-rays) is refused. reference.json records the database, the line
 cut, the voxel navigation and the opengate, Geant4 and radionuclide-data versions.
+
+Analog (Ac225, "mode": "analog"): the ion decays with the Geant4 radioactive decay data (the "database"
+setting is not used), one campaign campaigns/ac225/analog; the dose depends on the Geant4 version
+(recorded). Same materials and density rule as VRT.
+
+    python ../create_campaigns.py --radionuclide Ac225 --activity 1e7
+    (opengate_jobs split, run, merge campaigns/ac225/analog)
+    python ../create_campaigns.py --radionuclide Ac225 --assemble -o new/output_ac225_vrt
 """
 
 import argparse
@@ -56,6 +65,7 @@ P142_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(P142_DIR.parent))
 from benchmarks import opengate_version
 PARTS = {"e": "e-", "gamma_tle": "gamma_tle"}
+ANALOG_PARTS = {"analog": ""}  # opengate_dose_rate mode "" = the ion and its decay
 
 
 def geant4_version() -> str:
@@ -97,18 +107,30 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def create_campaigns(radionuclide: str, activity_bq: float, campaigns_dir: Path, threads: int = 1) -> dict:
-    """Write the electron and photon campaigns; returns {part: campaign folder} and the e-factor."""
+def load_config(radionuclide: str) -> dict:
     with open(P142_DIR / f"p142_dose_rate_{radionuclide.lower()}.json") as f:
         config = json.load(f)
-    if config.get("mode", "vrt") != "vrt":
-        raise SystemExit(f"{radionuclide}: mode {config['mode']}, only VRT configurations are split here")
-    check_decay_data(config, radionuclide)
+    if config.get("mode", "vrt") not in ("vrt", "analog"):
+        raise SystemExit(f"{radionuclide}: mode {config['mode']}, only vrt or analog")
+    return config
+
+
+def parts_of(config: dict) -> dict:
+    return ANALOG_PARTS if config.get("mode") == "analog" else PARTS
+
+
+def create_campaigns(radionuclide: str, activity_bq: float, campaigns_dir: Path, threads: int = 1) -> dict:
+    """Write the campaigns (VRT: electron and photon; analog: one); returns {part: campaign folder} and
+    the e-factor (1 in analog)."""
+    config = load_config(radionuclide)
+    analog = config.get("mode") == "analog"
+    if not analog:
+        check_decay_data(config, radionuclide)
     density_table = check_materials(config, radionuclide)
-    e_factor = float(config.get("e_factor", 10.0))
+    e_factor = 1.0 if analog else float(config.get("e_factor", 10.0))
 
     campaigns = {}
-    for part, mode in PARTS.items():
+    for part, mode in parts_of(config).items():
         campaign = Path(campaigns_dir) / radionuclide.lower() / part
         if campaign.exists():
             shutil.rmtree(campaign)
@@ -125,16 +147,22 @@ def create_campaigns(radionuclide: str, activity_bq: float, campaigns_dir: Path,
         if part == "e" and sim.actor_manager.get_actor("dose").type_name != "TLEDoseActor":
             raise SystemExit("opengate_dose_rate without the bremsstrahlung option: update opengate (PR #1223)")
         sim.to_json_file(campaign)
-        print(f"{campaign}/simulation.json  ({mode}, {param.activity_bq:.3g} Bq)")
+        print(f"{campaign}/simulation.json  ({mode or 'analog'}, {param.activity_bq:.3g} Bq)")
         campaigns[part] = campaign
 
     reference = {
         "radionuclide": radionuclide,
         "activity_bq": float(activity_bq),
+        "mode": "analog" if analog else "vrt",
         "e_factor": e_factor,
         "bremsstrahlung": True,
-        "database": config["database"],
-        "min_line_energy_keV": float(config["min_line_energy_keV"]),
+    }
+    if analog:
+        reference["database"] = "Geant4 radioactive decay"
+    else:
+        reference["database"] = config["database"]
+        reference["min_line_energy_keV"] = float(config["min_line_energy_keV"])
+    reference |= {
         "voxel_navigation": config.get("voxel_navigation", "auto"),
         "table_density": DENSITY_TABLE,
         "table_density_sha256": sha256(density_table),
@@ -166,17 +194,26 @@ def run_campaigns(campaigns: dict, jobs: int, output: Path) -> Path:
 def assemble_output(campaigns: dict, output: Path) -> Path:
     """Merge both parts into output (as opengate_dose_rate does), with the e/ and gamma_tle/ parts and
     reference.json. The campaigns must be run and merged (output/ in each campaign folder)."""
-    folder = campaigns["e"].parent
+    folder = next(iter(campaigns.values())).parent
     e_factor = json.loads((folder / "reference.json").read_text())["e_factor"]
     for campaign in campaigns.values():
         if not (campaign / "output" / "output_dose.mhd").exists():
             raise SystemExit(f"{campaign}: no merged output (opengate_jobs merge {campaign})")
     output = Path(output)
-    merge_vrt_dose_rate(campaigns["e"] / "output", campaigns["gamma_tle"] / "output", output, e_factor=e_factor)
+    names = ("output_dose.mhd", "output_dose.raw", "output_dose_uncertainty.mhd",
+             "output_dose_uncertainty.raw", "stats.txt")
+    if "analog" in campaigns:
+        output.mkdir(parents=True, exist_ok=True)
+        for name in names:
+            shutil.copy2(campaigns["analog"] / "output" / name, output / name)
+    else:
+        merge_vrt_dose_rate(campaigns["e"] / "output", campaigns["gamma_tle"] / "output", output,
+                            e_factor=e_factor)
     for part, campaign in campaigns.items():
+        if part == "analog":
+            continue
         (output / part).mkdir(parents=True, exist_ok=True)
-        for name in ("output_dose.mhd", "output_dose.raw", "output_dose_uncertainty.mhd",
-                     "output_dose_uncertainty.raw", "stats.txt"):
+        for name in names:
             shutil.copy2(campaign / "output" / name, output / part / name)
     for name in ("reference.json", "opengate_version.json"):
         shutil.copy2(folder / name, output / name)
@@ -186,7 +223,7 @@ def assemble_output(campaigns: dict, output: Path) -> Path:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--radionuclide", required=True, help="e.g. Y90, Lu177, I131")
+    parser.add_argument("--radionuclide", required=True, help="e.g. Y90, Lu177, I131, Ac225")
     parser.add_argument("--activity", type=float, help="total simulated activity (Bq), to build the campaigns")
     parser.add_argument("--threads", type=int, default=1, help="threads per job (default 1)")
     parser.add_argument("--campaigns", default="campaigns", help="campaigns folder (default campaigns/)")
@@ -203,7 +240,7 @@ def main():
         if args.run or args.activity is not None:
             raise SystemExit("--assemble uses the existing campaigns: no --run, no --activity")
         folder = Path(args.campaigns) / args.radionuclide.lower()
-        assemble_output({part: folder / part for part in PARTS}, output)
+        assemble_output({part: folder / part for part in parts_of(load_config(args.radionuclide))}, output)
         return
     if args.activity is None:
         raise SystemExit("--activity is required to build the campaigns")
