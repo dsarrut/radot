@@ -9,11 +9,12 @@ Evaluation of radot with the data of the SNMMI 2021 177Lu Dosimetry Challenge (2
 | `cases.py` | Patients, VOIs, data layout, access to the participants' statistics (single source of truth) |
 | `challenge_stats.json` | Participants' absorbed doses per task, patient and VOI (mean, quartiles, QCD), parsed from Supplemental Table 1 |
 | `prepare_data.py` | Extracts the Deep Blue zips and converts the images and masks to NIfTI with radot |
-| `run_gate.py` | Optional: OpenGATE Monte Carlo dose-rate map with the TIA map as source (needs opengate with the decay data fix; ICRP 107 decay data and radot's densities, as the p142 references) |
+| `run_gate.py` | Optional: OpenGATE Monte Carlo dose-rate map with the TIA map as source, or with the SPECT and CT of time point k (`--scan k`) (needs opengate with the decay data fix; ICRP 107 decay data and radot's densities, as the p142 references) |
 | `t5.py` | Task 5: doses from the provided TIA map and VOIs (`svalue`, `ldm`, and `gate` when the map exists), compared with the participants |
-| `t4.py` | Task 4: `radot integrate` per VOI on the 4 SPECT (VOIs of each scan), then the dose (organs: `svalue` on the TIA table; lesions: T5 `ldm` dose × TIA ratio); and fit after (LDM dose rate at each time point with its CT, then `radot integrate`; the dose-rate images are written next to the converted data, never committed), compared with the participants and the challenge TIA map |
-| `test_snmmi.py` | Tests (the T5 test is skipped without the data) |
-| `results/t5_radot.json`, `results/t4_radot.json` | radot T5 and T4 results (per VOI, no image), committed: the page and the tests use them without the data; source and licence in `results/README.md` |
+| `t4.py` | Task 4: `radot integrate` per VOI on the 4 SPECT (VOIs of each scan), then the dose (organs: `svalue` on the TIA table; lesions: T5 `ldm` dose × TIA ratio); and fit after (LDM dose rate at each time point with its CT, then `radot integrate`; the dose-rate images are written next to the converted data, never committed), the same with the GATE map of each time point (`gate_fit_after`, when `run_gate.py --scan k` has run), compared with the participants and the challenge TIA map |
+| `stp.py` | Single time point: `radot dose -m hanscheid2018` on each of the 4 scans with two engines, `svalue` and the GATE map of that scan (`--dose-rate-map`), compared with the participants' T4 median and radot T4 |
+| `test_snmmi.py` | Tests (T5, T4 and STP are skipped without the data, the GATE tests without the maps) |
+| `results/t5_radot.json`, `results/t4_radot.json`, `results/stp_radot.json` | radot T5, T4 and STP results (per VOI, no image), committed: the page and the tests use them without the data; source and licence in `results/README.md` |
 | `report.py` | Writes `docs/8_validation_snmmi.md` from the stored results |
 
 ## Data
@@ -32,8 +33,10 @@ Then:
 ```bash
 python validation/snmmi/prepare_data.py    # extract + convert (data/snmmi_challenge/nifti/)
 python validation/snmmi/run_gate.py        # optional: OpenGATE maps in data/.../gate/ (~10 min per patient)
+python validation/snmmi/run_gate.py patient_4 --scan 1   # optional: map per scan, k = 1..4 (~10-25 min each)
 python validation/snmmi/t5.py              # T5 table, writes results/t5_radot.json
 python validation/snmmi/t4.py              # T4 table, writes results/t4_radot.json (after t5.py)
+python validation/snmmi/stp.py             # STP per scan, writes results/stp_radot.json (after t4.py)
 pytest validation/snmmi
 python validation/snmmi/report.py          # regenerate docs/8_validation_snmmi.md
 ```
