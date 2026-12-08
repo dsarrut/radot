@@ -30,7 +30,7 @@ Tasks:
 - **Mass**: from the CT of the first time point resampled to the TIA grid (density from the Hounsfield units).
 - **`svalue`**: TIA in the VOI × OpenDose self S-value, scaled to the VOI mass (ICRP-110 male phantom for A, female for B). Organs only: there are no S-values for lesions.
 - **`ldm`**: local energy deposition of the voxel TIA, mean in the VOI.
-- **`gate`**: [OpenGATE](https://github.com/OpenGATE/opengate) Monte Carlo (`opengate_dose_rate`, Lu-177, electrons and photons) with the TIA map as source and the CT on the TIA grid; the dose-rate map is used with `radot dose --dose-rate-map` (dose = map × TIA / simulated activity). Includes the photon self- and cross-doses. GATE unc.: statistical uncertainty (one standard deviation) of the VOI mean.
+- **`gate`**: [OpenGATE](https://github.com/OpenGATE/opengate) Monte Carlo (`opengate_dose_rate`, Lu-177, electrons and photons, ICRP 107 decay data: β spectrum, conversion and Auger electrons, X-rays) with the TIA map as source and the CT on the TIA grid, with radot's CT density (1 + HU/1000, same VOI masses as radot); the dose-rate map is used with `radot dose --dose-rate-map` (dose = map × TIA / simulated activity). Includes the photon self- and cross-doses. GATE unc.: statistical uncertainty (one standard deviation) of the VOI mean.
 - **Total kidney**: mass-weighted mean of the left and right kidney doses.
 - **Difference**: (radot − participants' median) / median; ✗ when radot is outside the participants' interquartile range [Q1–Q3].
 
@@ -38,31 +38,31 @@ Absorbed doses in Gy for the whole treatment cycle (the TIA map is integrated ov
 
 | Patient | VOI | Mass (g) | TIA (MBq·h) | `svalue` (Gy) | Diff. | `ldm` (Gy) | Diff. | `gate` (Gy) | Diff. | GATE unc. | Participants: median [Q1–Q3] (Gy) | QCD |
 |---|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| A | Liver | 2158 | 58181 | 2.39 | +6.4 % | 2.30 | +2.2 % | 2.37 | +5.4 % | 0.1 % | 2.25 [1.27–2.45] | 32 % |
-| A | Liver (no lesions) | 2039 | 30395 | 1.32 | -41.2 % | 1.27 | -43.5 % | 1.35 | -39.9 % | 0.1 % | 2.25 [1.27–2.45] | 32 % |
-| A | Spleen | 287 | 10128 | 3.05 | -3.6 % | 3.01 | -4.6 % | 3.05 | -3.6 % | 0.1 % | 3.16 [2.97–3.30] | 5 % |
-| A | Kidney_L | 253 | 7668 | 2.62 | -2.3 % | 2.59 | -3.3 % | 2.59 | -3.4 % | 0.2 % | 2.68 [2.48–2.75] | 5 % |
-| A | Kidney_R | 264 | 7459 | 2.44 | -2.5 % | 2.41 | -3.7 % | 2.41 | -3.6 % | 0.2 % | 2.50 [2.31–2.57] | 5 % |
-| A | Kidneys (total) | 517 | 15127 | 2.53 | -3.6 % | 2.50 | -4.7 % ✗ | 2.50 | -4.6 % ✗ | — | 2.62 [2.51–2.69] | 3 % |
-| A | Lesion1 | 119 | 27377 | — | — | 19.61 | -3.8 % | 19.53 | -4.1 % | 0.1 % | 20.38 [19.50–21.21] | 4 % |
-| A | Lesion2 | 4 | 1248 | — | — | 28.57 | -4.5 % | 28.00 | -6.5 % ✗ | 0.4 % | 29.93 [28.06–30.48] | 4 % |
-| B | Liver | 1704 | 29678 | 1.54 | +1.9 % | 1.49 | -1.6 % | 1.55 | +2.5 % | 0.1 % | 1.51 [1.38–1.60] | 7 % |
-| B | Liver (no lesions) | 1682 | 27700 | 1.46 | -3.6 % | 1.41 | -6.9 % | 1.47 | -2.7 % | 0.1 % | 1.51 [1.38–1.60] | 7 % |
-| B | Kidney_L | 93 | 3960 | 3.67 | -0.1 % | 3.62 | -1.2 % | 3.63 | -1.0 % | 0.2 % | 3.67 [3.43–3.79] | 5 % |
-| B | Kidney_R | 194 | 10545 | 4.68 | -2.1 % | 4.63 | -3.1 % | 4.61 | -3.6 % | 0.1 % | 4.78 [4.40–4.90] | 5 % |
-| B | Kidneys (total) | 287 | 14505 | 4.35 | +0.3 % | 4.31 | -0.8 % | 4.29 | -1.1 % | — | 4.34 [4.11–4.48] | 4 % |
-| B | Lesion1 | 13 | 473 | — | — | 3.02 | -3.1 % | 3.05 | -2.2 % | 0.7 % | 3.12 [2.92–3.20] | 5 % |
-| B | Lesion2 | 4 | 1372 | — | — | 29.31 | -2.0 % | 29.07 | -2.9 % | 0.4 % | 29.92 [27.90–31.20] | 6 % |
-| B | Lesion3 | 76 | 2556 | — | — | 2.88 | -2.8 % | 2.91 | -1.6 % | 0.3 % | 2.96 [2.76–3.06] | 5 % |
-| B | Lesion4 | 25 | 1183 | — | — | 4.07 | -0.2 % | 4.01 | -1.8 % | 0.4 % | 4.08 [3.88–4.28] | 5 % |
+| A | Liver | 2158 | 58181 | 2.39 | +6.4 % | 2.30 | +2.2 % | 2.45 | +8.8 % | 0.1 % | 2.25 [1.27–2.45] | 32 % |
+| A | Liver (no lesions) | 2039 | 30395 | 1.32 | -41.2 % | 1.27 | -43.5 % | 1.39 | -38.0 % | 0.1 % | 2.25 [1.27–2.45] | 32 % |
+| A | Spleen | 287 | 10128 | 3.05 | -3.6 % | 3.01 | -4.6 % | 3.14 | -0.7 % | 0.1 % | 3.16 [2.97–3.30] | 5 % |
+| A | Kidney_L | 253 | 7668 | 2.62 | -2.3 % | 2.59 | -3.3 % | 2.70 | +0.6 % | 0.2 % | 2.68 [2.48–2.75] | 5 % |
+| A | Kidney_R | 264 | 7459 | 2.44 | -2.5 % | 2.41 | -3.7 % | 2.52 | +0.9 % | 0.2 % | 2.50 [2.31–2.57] | 5 % |
+| A | Kidneys (total) | 517 | 15127 | 2.53 | -3.6 % | 2.50 | -4.7 % ✗ | 2.61 | -0.5 % | — | 2.62 [2.51–2.69] | 3 % |
+| A | Lesion1 | 119 | 27377 | — | — | 19.61 | -3.8 % | 20.20 | -0.9 % | 0.1 % | 20.38 [19.50–21.21] | 4 % |
+| A | Lesion2 | 4 | 1248 | — | — | 28.57 | -4.5 % | 29.01 | -3.1 % | 0.4 % | 29.93 [28.06–30.48] | 4 % |
+| B | Liver | 1704 | 29678 | 1.54 | +1.9 % | 1.49 | -1.6 % | 1.59 | +5.5 % | 0.1 % | 1.51 [1.38–1.60] | 7 % |
+| B | Liver (no lesions) | 1682 | 27700 | 1.46 | -3.6 % | 1.41 | -6.9 % | 1.51 | +0.1 % | 0.1 % | 1.51 [1.38–1.60] | 7 % |
+| B | Kidney_L | 93 | 3960 | 3.67 | -0.1 % | 3.62 | -1.2 % | 3.76 | +2.4 % | 0.2 % | 3.67 [3.43–3.79] | 5 % |
+| B | Kidney_R | 194 | 10545 | 4.68 | -2.1 % | 4.63 | -3.1 % | 4.82 | +0.7 % | 0.1 % | 4.78 [4.40–4.90] | 5 % |
+| B | Kidneys (total) | 287 | 14505 | 4.35 | +0.3 % | 4.31 | -0.8 % | 4.47 | +3.1 % | — | 4.34 [4.11–4.48] | 4 % |
+| B | Lesion1 | 13 | 473 | — | — | 3.02 | -3.1 % | 3.16 | +1.4 % | 0.7 % | 3.12 [2.92–3.20] | 5 % |
+| B | Lesion2 | 4 | 1372 | — | — | 29.31 | -2.0 % | 29.84 | -0.3 % | 0.4 % | 29.92 [27.90–31.20] | 6 % |
+| B | Lesion3 | 76 | 2556 | — | — | 2.88 | -2.8 % | 3.03 | +2.5 % | 0.3 % | 2.96 [2.76–3.06] | 5 % |
+| B | Lesion4 | 25 | 1183 | — | — | 4.07 | -0.2 % | 4.20 | +2.9 % | 0.4 % | 4.08 [3.88–4.28] | 5 % |
 
 Findings:
 
-- All organs and lesions (except the liver of A, see below) are within 6.5 % of the participants' median; outside the IQR: A Lesion2 (gate), A Kidneys (total) (ldm), A Kidneys (total) (gate).
+- All organs and lesions (except the liver of A, see below) are within 5.5 % of the participants' median; outside the IQR: A Kidneys (total) (ldm).
 - **Liver of A**: the liver VOI contains lesion 1. The participants' spread (QCD 32 %, the largest of T5) matches two liver definitions: the VOI as given gives 2.39 Gy (median 2.25 Gy), the liver without the lesions 1.32 Gy (Q1 1.27 Gy). For B the lesions inside the liver are small.
-- The doses of A are a few percent below the median, those of B close to it. The Monte Carlo (`gate`, with photons and cross-doses) is as low as `svalue`: the cause is not the dose model but most likely the mass convention (see [Effect of the mass](#effect-of-the-mass)).
+- The `svalue` and `ldm` doses of A are a few percent below the median, those of B close to it. The Monte Carlo (`gate`) is a few percent higher: A close to the median, B a little above. It adds the cross-doses from the neighbouring VOIs, not included in `svalue`. The mass convention moves the doses as much (see [Effect of the mass](#effect-of-the-mass)).
 - `ldm` is 1–2 % below `svalue`: no photon self-dose.
-- `gate` vs `ldm`: -2.0 to +4.2 %; `gate` vs `svalue` (organs): -1.6 to +0.6 %. The Monte Carlo adds the photons and the cross-doses, and transports the electrons beyond the voxel and the VOI boundary.
+- `gate` vs `ldm`: +1.5 to +7.2 %; `gate` vs `svalue` (organs): +2.6 to +3.6 %. The Monte Carlo adds the photons and the cross-doses, and transports the electrons beyond the voxel and the VOI boundary.
 
 ## Effect of the mass
 

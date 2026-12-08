@@ -8,6 +8,11 @@ avoid any shift), the TIA map as relative source, and an opengate_dose_rate conf
 (Lu177, VRT mode). The output dose-rate map (Gy/s for activity_bq distributed like the TIA)
 is then used by t5.py with radot --dose-rate-map: D = map x TIA / activity.
 
+Same settings as the p142 references (validation/opengate/): ICRP 107 decay data as radot, lines from
+1 keV, radot's densities (max(1 + HU/1000, 1e-3), so GATE and radot use the same voxel mass) with the
+opengate default materials table. Needs opengate with the decay data fix (OpenGATE PRs #1298, #1299,
+#1305). The settings and the opengate version are written in the sidecar of the map.
+
 Outputs in DATA_DIR/gate/<patient>/ (derived from the challenge data: never committed).
 Needs opengate (not a radot dependency). Run prepare_data.py first.
 
@@ -17,8 +22,8 @@ Usage:
 """
 
 import argparse
+import importlib.metadata
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -29,10 +34,33 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cases import DATA_DIR, PATIENTS, has_nifti, nifti_dir  # noqa: E402
 
 from radot.resampling import resample_image  # noqa: E402
+from radot.stats import DENSITY_FLOOR_G_ML  # noqa: E402
 
 GATE_DIR = DATA_DIR / "gate"
 OUTPUT_FOLDER = "output_tia_vrt"
 DEFAULT_ACTIVITY_BQ = 1e7
+DENSITY_TABLE = "radot_density_table.txt"
+# Same settings as validation/opengate/p142/p142_dose_rate_lu177.json
+DECAY_DATA = {"database": "icrp107", "min_line_energy_keV": 1.0}
+DENSITY_TOLERANCE_GCM3 = 0.005
+
+
+def write_density_table(path: Path) -> None:
+    """radot's density rule (stats.ct_density_g_ml) as an opengate HU to density table (linear between the
+    points; same as validation/opengate/p142/radot_density_table.txt)."""
+    floor = DENSITY_FLOOR_G_ML
+    hu_floor = (floor - 1.0) * 1000.0
+    path.write_text(
+        "# HU to density (g/cm3) of radot: max(1 + HU/1000, 1e-3), linear between the points\n"
+        f"-1000\t{floor}\n{hu_floor:g}\t{floor}\n3000\t4.0\n"
+    )
+
+
+def check_opengate() -> None:
+    from opengate.contrib.dose import doserate
+
+    if not hasattr(doserate, "has_beta_spectrum"):
+        sys.exit("opengate_dose_rate without the decay data fix (OpenGATE PRs #1298, #1299, #1305): update opengate")
 
 
 def gate_dir(patient: str) -> Path:
@@ -52,9 +80,8 @@ def has_gate(patient: str) -> bool:
 
 
 def prepare_inputs(patient: str, activity_bq: float, threads: int) -> Path:
-    """CT on the TIA grid, TIA source, HU tables and the opengate_dose_rate configuration."""
-    import opengate
-
+    """CT on the TIA grid, TIA source, density table and the opengate_dose_rate configuration."""
+    check_opengate()
     d = gate_dir(patient)
     d.mkdir(parents=True, exist_ok=True)
     tia = sitk.ReadImage(str(nifti_dir(patient) / "tia.nii.gz"))
@@ -62,16 +89,16 @@ def prepare_inputs(patient: str, activity_bq: float, threads: int) -> Path:
     ct = resample_image(ct, image_type="ct", reference_image=tia)
     sitk.WriteImage(sitk.Cast(ct, sitk.sitkInt16), str(d / "ct_tia_grid.nii.gz"))
     sitk.WriteImage(sitk.Cast(tia, sitk.sitkFloat32), str(d / "tia_source.nii.gz"))
-    tables = Path(opengate.__file__).parent / "data"
     for name in ("Schneider2000MaterialsTable.txt", "Schneider2000DensitiesTable.txt"):
-        shutil.copy(tables / name, d / name)
+        (d / name).unlink(missing_ok=True)  # from older runs: the default materials table is used
+    write_density_table(d / DENSITY_TABLE)
     config = {
         "ct_image": "ct_tia_grid.nii.gz",
-        "table_mat": "Schneider2000MaterialsTable.txt",
-        "table_density": "Schneider2000DensitiesTable.txt",
-        "density_tolerance_gcm3": 0.2,
+        "table_density": DENSITY_TABLE,
+        "density_tolerance_gcm3": DENSITY_TOLERANCE_GCM3,
         "activity_image": "tia_source.nii.gz",
         "radionuclide": "Lu177",
+        **DECAY_DATA,
         "activity_bq": activity_bq,
         "number_of_threads": threads,
         "visu": False,
@@ -95,10 +122,17 @@ def run(patient: str, activity_bq: float, threads: int) -> Path:
     tia = sitk.ReadImage(str(gate_dir(patient) / "tia_source.nii.gz"))
     if rate.GetSize() != tia.GetSize():
         raise RuntimeError(f"{out}: size {rate.GetSize()} differs from the TIA {tia.GetSize()}")
-    # Sidecar read by radot --dose-rate-map: unit and simulated activity
-    out.with_suffix(".json").write_text(
-        json.dumps({"modality": "dose", "unit": "gy/s", "source_activity_mbq": activity_bq / 1e6}, indent=2)
-    )
+    # Sidecar read by radot --dose-rate-map: unit and simulated activity; how the map was made
+    sidecar = {"modality": "dose", "unit": "gy/s", "source_activity_mbq": activity_bq / 1e6}
+    sidecar["opengate"] = {
+        **DECAY_DATA,
+        "table_density": DENSITY_TABLE,
+        "density_tolerance_gcm3": DENSITY_TOLERANCE_GCM3,
+        "table_mat": "opengate default",
+        "version": importlib.metadata.version("opengate"),
+        "radionuclide_data": importlib.metadata.version("radionuclide-data"),
+    }
+    out.with_suffix(".json").write_text(json.dumps(sidecar, indent=2))
     return out
 
 
