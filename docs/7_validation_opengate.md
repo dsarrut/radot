@@ -28,9 +28,9 @@ Doses in mGy per MBq present in the liver at t = 0.
 | Y90 | 64.1 | LDM | 35.0 | 33.2 | 0.0 % | +5.3 % | 3–8 % | ✓ | β escape at the liver edge (range up to 11 mm) |
 | I131 | 192.5 | Madsen 2018 | 28.8 | 28.3 | 0.0 % | +1.6 % | < 5 % | ✓ |  |
 | I131 | 192.5 | LDM | 21.6 | 28.3 | 0.0 % | -23.7 % | 15–35 % | ✓ | LDM ignores the 364 keV photon self-dose (expected) |
-| Ac225 | 240.0 | Madsen 2018 | 831 | 3919 | 0.6 % | -78.8 % | — | — | parent only; GATE tracks the full decay chain |
-| Ac225 | 240.0 | LDM | 830 | 3919 | 0.6 % | -78.8 % | — | — | parent only; GATE tracks the full decay chain |
-| Ac225 | 240.0 | LDM (cascade) | 4028 | 3919 | 0.6 % | +2.8 % | < 5 % | ✓ | with daughters in secular equilibrium |
+| Ac225 | 240.0 | Madsen 2018 | 831 | 4024 | 0.1 % | -79.3 % | — | — | parent only; GATE tracks the full decay chain |
+| Ac225 | 240.0 | LDM | 830 | 4024 | 0.1 % | -79.4 % | — | — | parent only; GATE tracks the full decay chain |
+| Ac225 | 240.0 | LDM (cascade) | 4028 | 4024 | 0.1 % | +0.1 % | -1.5–1.5 % | ✓ | with daughters in secular equilibrium (photon self-dose -0.25 %, β escape +0.05 %) |
 
 ## Cross-dose (organ ← liver)
 
@@ -88,11 +88,11 @@ The scripts and configurations are in [`validation/opengate/`](https://github.co
 - `batch_uncertainty.py`: repeats the Lu-177 simulation with different random seeds to measure the uncertainty of the organ mean (`p142/p142_lu177_batch_uncertainty.json`).
 - `benchmarks.py`: the cases and acceptance ranges shown above; `test_opengate.py`: the same comparisons as tests; `report.py`: this page.
 
-Each simulation is defined by a configuration of the `opengate_dose_rate` command of OpenGATE, for example `p142_dose_rate_lu177.json` below. Lu-177, Y-90 and I-131 use variance reduction (an electron run and a photon run with the track-length estimator); their references are run with `opengate_jobs` in parallel jobs, with more activity (Y-90 30 MBq, Lu-177 10 MBq, I-131 5 MBq; results per MBq), and with the bremsstrahlung of the electron run (`bremsstrahlung` option of `opengate_dose_rate`; `p142/run_references.zsh`, `p142/create_campaigns.py`). Ac-225 is simulated in analog mode with `opengate_dose_rate`.
+Each simulation is defined by a configuration of the `opengate_dose_rate` command of OpenGATE, for example `p142_dose_rate_lu177.json` below. Lu-177, Y-90 and I-131 use variance reduction (an electron run and a photon run with the track-length estimator); their references are run with `opengate_jobs` in parallel jobs, with more activity (Y-90 30 MBq, Lu-177 10 MBq, I-131 5 MBq; results per MBq), and with the bremsstrahlung of the electron run (`bremsstrahlung` option of `opengate_dose_rate`; `p142/run_references.zsh`, `p142/create_campaigns.py`). Ac-225 is simulated in analog mode (the ion and its decay chain, Geant4 decay data), 10 MBq in parallel jobs.
 
 ```bash
 p142/run_references.zsh 12                    # Lu-177, Y-90, I-131 (12 parallel jobs)
-opengate_dose_rate p142_dose_rate_ac225.json  # Ac-225
+python p142/create_campaigns.py --radionuclide Ac225 --activity 1e7 --run  # Ac-225
 ```
 
 `p142_dose_rate_lu177.json`:

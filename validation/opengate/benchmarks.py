@@ -54,10 +54,10 @@ BENCH_DIR = Path(__file__).resolve().parent / "p142"
 DATA_DIR = BENCH_DIR / "data"
 SIM_DIR = DATA_DIR / "simulated"
 
-# Images and OpenGATE outputs, Zenodo doi:10.5281/zenodo.23696023 (version 1.3, doi:10.5281/zenodo.24968925)
-DATA_URL = "https://zenodo.org/records/24968925/files/radot_opengate_p142_v1.3.zip?download=1"
-DATA_SHA256 = "9731dd4f0f9998c6c1bdd35243d26f35041b886baea18b913d5f2dd9659df581"
-DATA_TOP_FOLDER = "radot_opengate_p142_v1.3"
+# Images and OpenGATE outputs, Zenodo doi:10.5281/zenodo.23696023 (version 1.4, doi:10.5281/zenodo.24973372)
+DATA_URL = "https://zenodo.org/records/24973372/files/radot_opengate_p142_v1.4.zip?download=1"
+DATA_SHA256 = "731c58b15088c2e6acc264db3d22f436128a37c9671bfebe04762aa98d07d145"
+DATA_TOP_FOLDER = "radot_opengate_p142_v1.4"
 CT_FILE = "ct_4mm_cropped.nii.gz"
 LIVER_FILE = "liver_4mm_cropped.nii.gz"
 LABELS_FILE = "labels_all_4mm_cropped.nii.gz"
@@ -140,7 +140,7 @@ CASES: List[Case] = [
     Case("I131", "ldm", (15, 35), "LDM ignores the 364 keV photon self-dose (expected)"),
     Case("Ac225", "madsen2018", None, AC225_PARENT_NOTE),
     Case("Ac225", "ldm", None, AC225_PARENT_NOTE),
-    Case("Ac225", "ldm", (0, 5), "with daughters in secular equilibrium", cascade=True),
+    Case("Ac225", "ldm", (-1.5, 1.5), "with daughters in secular equilibrium (photon self-dose -0.25 %, β escape +0.05 %)", cascade=True),
     # Cross-dose (organ <- liver): photon dose, sensitive to phantom vs patient anatomy.
     # Only the right kidney is checked; the other organs are shown.
     Case("Lu177", "madsen2018", (0, 50), target="Kidney_R"),
@@ -188,17 +188,17 @@ def has_data(data_dir: Path = DATA_DIR, bench_dir: Path = BENCH_DIR) -> bool:
         folders = [out]
         with open(Path(bench_dir) / f"p142_dose_rate_{isotope.lower()}.json") as f:
             if json.load(f)["mode"] == "vrt":
-                # since version 1.1: the electron and photon parts of the VRT simulations;
-                # since version 1.2 (bremsstrahlung): reference.json
+                # since version 1.1: the electron and photon parts of the VRT simulations
                 folders += [out / "e", out / "gamma_tle"]
-                files.append(out / "reference.json")
+        # reference.json: since version 1.2 (bremsstrahlung) for VRT, since version 1.4 for analog (Ac225)
+        files.append(out / "reference.json")
         files += [d / name for d in folders for name in ("output_dose.mhd", "output_dose_uncertainty.mhd")]
     if not all(f.exists() for f in files):
         return False
     # since version 1.3 (decay data fix, radot's densities): the density table in reference.json
     for isotope in BENCHMARK_FILES:
         reference = gate_output_dir(isotope, data_dir, bench_dir) / "reference.json"
-        if reference.exists() and "table_density" not in json.loads(reference.read_text()):
+        if "table_density" not in json.loads(reference.read_text()):
             return False
     return True
 
@@ -300,27 +300,21 @@ def run_opengate(
     Run the p142 OpenGATE simulation of this radionuclide, with the activity of its configuration.
     Inputs are read from data_dir; outputs go to sim_dir/<output_folder>, with the log and
     opengate_version.json. Returns the output folder.
-    VRT radionuclides: p142/create_campaigns.py, as for the references (bremsstrahlung included,
-    parallel jobs); analog (Ac225): opengate_dose_rate.
+    p142/create_campaigns.py, as for the references (VRT: bremsstrahlung included; analog, Ac225: one
+    campaign), parallel jobs on all cores.
     """
     config = (Path(bench_dir) / f"p142_dose_rate_{isotope.lower()}.json").resolve()
     with open(config) as f:
         cfg = json.load(f)
     out = gate_output_dir(isotope, sim_dir, bench_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    if cfg.get("mode", "vrt") == "vrt":
-        # a separate process: under pytest, "import opengate" resolves to this folder
-        cmd = [
-            sys.executable, str(Path(bench_dir) / "create_campaigns.py"),
-            "--radionuclide", isotope, "--activity", str(float(cfg["activity_bq"])),
-            "--campaigns", str(Path(sim_dir).resolve() / "campaigns"),
-            "--run", "-j", str(os.cpu_count() or 4), "-o", str(out),
-        ]
-    else:
-        exe = shutil.which("opengate_dose_rate")
-        if exe is None:
-            raise RuntimeError("opengate_dose_rate not found: install opengate (pip install opengate)")
-        cmd = [exe, str(config), "--output_folder", str(out)]
+    # a separate process: under pytest, "import opengate" resolves to this folder
+    cmd = [
+        sys.executable, str(Path(bench_dir) / "create_campaigns.py"),
+        "--radionuclide", isotope, "--activity", str(float(cfg["activity_bq"])),
+        "--campaigns", str(Path(sim_dir).resolve() / "campaigns"),
+        "--run", "-j", str(os.cpu_count() or 4), "-o", str(out),
+    ]
     with open(out / "opengate.log", "w") as log:
         subprocess.run(cmd, cwd=data_dir, stdout=log, stderr=subprocess.STDOUT, check=True)
     with open(out / "opengate_version.json", "w") as f:
