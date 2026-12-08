@@ -17,6 +17,9 @@ For each patient, VOI and time-integration method (METHODS), the radot chain fit
 - every VOI, fit after with Monte Carlo (when run_gate.py --scan k has run for the 4 time points):
   `gate_fit_after` = as `ldm_fit_after`, with the GATE map of each time point
   (`radot dose -m ldm --dose-rate --dose-rate-map`).
+- every VOI, hybrid (same maps): `gate_hybrid` = one GATE map at time point k and the VOI kinetics of the
+  `radot integrate` table, `radot dose spect_k --dose-rate-map map_k --kinetics table` (D = Ḋ(t_k) · TIA /
+  A(t_k)), one value per k: one simulation instead of four.
 
 Compared with the participants' T4 doses (challenge_stats.json), and the TIA with the TIA of the
 challenge map (T5, made by the organisers). Writes results/t4_radot.json and prints a table. Run
@@ -47,7 +50,7 @@ from cases import (  # noqa: E402
     spect_path,
 )
 
-from radot.dose import compute_roi_dose_file, compute_roi_dose_tia_table  # noqa: E402
+from radot.dose import compute_roi_dose, compute_roi_dose_file, compute_roi_dose_tia_table  # noqa: E402
 from radot.integrate import integrate_rois  # noqa: E402
 from radot.log import configure_logging  # noqa: E402
 from radot.resampling import resample_image  # noqa: E402
@@ -62,6 +65,7 @@ METHODS = {
 }
 T5_RESULTS = RESULTS_DIR / "t5_radot.json"
 DOSES = ("svalue", "ldm_scaled", "ldm_fit_after", "gate_fit_after")
+ISOTOPE = "Lu177"
 
 
 def read_mask(path: Path) -> np.ndarray:
@@ -103,6 +107,26 @@ def gate_dose_rate_images(name: str):
     return [sitk.ReadImage(str(x)) for x in paths], paths
 
 
+def gate_maps(name: str):
+    """The GATE map of each time point on its SPECT grid (run_gate.py --scan k): list of (image, path), or
+    None when a map is missing."""
+    if not all(has_gate(name, k) for k in SCANS):
+        return None
+    paths = [gate_map_on_source_grid(name, k) for k in SCANS]
+    return [(sitk.ReadImage(str(x)), x) for x in paths]
+
+
+def hybrid(doc, spects, spect_paths, labels, roi, cts, maps) -> list:
+    """Hybrid dose of one VOI with the map of each time point k and the kinetics of the table (doc)."""
+    out = []
+    for spect, path, lbl, ct, (rate_map, map_path) in zip(spects, spect_paths, labels, cts, maps):
+        r = compute_roi_dose(image=spect, image_path=path, labels=lbl, labels_map={1: roi}, rois=[roi], ct_image=ct,
+                             method="kinetics", isotope=ISOTOPE, dose_rate_map=rate_map,
+                             dose_rate_map_path=map_path, kinetics=doc)
+        out.append(r[roi]["mean_dose_gy"])
+    return out
+
+
 def fit_after(rates, rate_paths, labels, roi, cts, opts) -> dict:
     """radot integrate of the VOI mean dose rate (mass-weighted with the CT of each time point)."""
     try:
@@ -112,10 +136,10 @@ def fit_after(rates, rate_paths, labels, roi, cts, opts) -> dict:
         return {"failed": str(e)}
 
 
-def voi_t4(spects, spect_paths, masks, ct, roi, is_organ, sex, t5_voi, rates, rate_paths, cts, gate_rates):
+def voi_t4(spects, spect_paths, masks, ct, roi, is_organ, sex, t5_voi, rates, rate_paths, cts, gate_rates, maps):
     """TIA and doses of one VOI for every method. masks: one boolean array per scan; rates: the LDM dose-rate
     images, cts: the CT of each time point on its SPECT grid (fit after); gate_rates: (images, paths) of the
-    GATE dose rates, or None."""
+    GATE dose rates, or None; maps: the GATE map of each time point (hybrid), or None."""
     labels = [label_image(m, s) for m, s in zip(masks, spects)]
     out = {}
     for label, opts in METHODS.items():
@@ -146,6 +170,8 @@ def voi_t4(spects, spect_paths, masks, ct, roi, is_organ, sex, t5_voi, rates, ra
             res["gate_fit_after_se"] = g.get("mean_dose_se_gy")
             if "failed" in g:
                 res["gate_fit_after_failed"] = g["failed"]
+        if maps is not None:
+            res["gate_hybrid"] = hybrid(doc, spects, spect_paths, labels, roi, cts, maps)
         if is_organ:
             d = compute_roi_dose_tia_table(doc, labels[0], labels_map={1: roi}, ct_image=ct,
                                            method_params={"phantom": sex}, rois=[roi])[roi]
@@ -166,7 +192,7 @@ def run_patient(name: str, t5: dict) -> dict:
     rates, rate_paths = dose_rate_images(name)
     cts = [resample_image(sitk.ReadImage(str(ct_path(name, k))), image_type="ct", reference_image=s)
            for k, s in zip(SCANS, spects)]
-    extra = (rates, rate_paths, cts, gate_dose_rate_images(name))
+    extra = (rates, rate_paths, cts, gate_dose_rate_images(name), gate_maps(name))
     results = {}
     for v in p.organs:
         roi = ORGAN_NAMES[v]
@@ -204,6 +230,10 @@ def run_patient(name: str, t5: dict) -> dict:
                 # mass-weighted with the masses of each time point: mean over the time points of the masses
                 wl, wr = float(np.mean(a["masses_g"])), float(np.mean(b["masses_g"]))
                 total[label][dose] = (a[dose] * wl + b[dose] * wr) / (wl + wr)
+        if a.get("gate_hybrid") is not None and b.get("gate_hybrid") is not None:
+            # time point k: the masses of that time point
+            total[label]["gate_hybrid"] = [(x * wl + y * wr) / (wl + wr) for x, y, wl, wr in
+                                           zip(a["gate_hybrid"], b["gate_hybrid"], a["masses_g"], b["masses_g"])]
     results["Kidneys (total)"] = total
     return results
 
@@ -221,6 +251,9 @@ def compare(all_results: dict) -> dict:
                     if r.get(dose) is not None:
                         r[f"{dose}_diff_pct"] = 100.0 * (r[dose] / s["median"] - 1.0)
                         r[f"{dose}_in_iqr"] = bool(s["q1"] <= r[dose] <= s["q3"])
+                if r.get("gate_hybrid") is not None and r.get("gate_fit_after") is not None:
+                    r["gate_hybrid_vs_fit_after_pct"] = [100.0 * (x / r["gate_fit_after"] - 1.0)
+                                                         for x in r["gate_hybrid"]]
     return all_results
 
 

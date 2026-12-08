@@ -29,6 +29,12 @@
         ],
         "gate_fit_after": 2.284694548991595,
         "gate_fit_after_se": 0.06412263831874145,
+        "gate_hybrid": [
+          2.4835115742564438,
+          2.3289429511140294,
+          2.465421171773861,
+          2.215531629891999
+        ],
         "svalue_fit_se": 0.10381170743513346,
         "mass_g": 2158.4494147488335,
         "svalue_diff_pct": 14.966866422283754,
@@ -38,7 +44,13 @@
         "ldm_fit_after_diff_pct": 2.1986023978074254,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 8.79497852340927,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          8.702127177245721,
+          1.93673163626904,
+          7.910318815354733,
+          -3.027228262531756
+        ]
       },
       "f4a": {
         "tia_mbq_h": 56915.363599427255,
@@ -68,6 +80,12 @@
         ],
         "gate_fit_after": 2.2502961763042593,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          2.409762821401051,
+          2.2597841680842214,
+          2.392209619805942,
+          2.1497406360790827
+        ],
         "svalue_fit_se": null,
         "mass_g": 2158.4494147488335,
         "svalue_diff_pct": 11.552884741576497,
@@ -77,7 +95,13 @@
         "ldm_fit_after_diff_pct": 0.6600622354078878,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 7.156960776393295,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          7.086473628493173,
+          0.4216330223492992,
+          6.306434015043849,
+          -4.468546908803905
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 73669.89724317615,
@@ -107,6 +131,12 @@
         ],
         "gate_fit_after": 2.879526721292379,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.119139863227161,
+          2.9250110502007973,
+          3.096419415249325,
+          2.782573311383007
+        ],
         "svalue_fit_se": null,
         "mass_g": 2158.4494147488335,
         "svalue_diff_pct": 44.39140921476099,
@@ -116,7 +146,13 @@
         "ldm_fit_after_diff_pct": 28.515519692553994,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 37.12032006154185,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          8.32126821963437,
+          1.5795765523580307,
+          7.532234111708513,
+          -3.366991151443721
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 69180.55456415282,
@@ -146,6 +182,12 @@
         ],
         "gate_fit_after": 2.047797162756873,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          2.9290637502714616,
+          2.746764881335703,
+          2.907727855287595,
+          2.613007103314757
+        ],
         "svalue_fit_se": null,
         "mass_g": 2158.4494147488335,
         "svalue_diff_pct": 35.59239441863009,
@@ -155,7 +197,13 @@
         "ldm_fit_after_diff_pct": -8.471733034783025,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -2.4858493925298597,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          43.03485733558554,
+          34.13266368812798,
+          41.99296239736115,
+          27.600875264274837
+        ]
       },
       "challenge": {
         "q1": 1.42,
@@ -193,6 +241,12 @@
         ],
         "gate_fit_after": 2.6821788172412293,
         "gate_fit_after_se": 0.030658019466824633,
+        "gate_hybrid": [
+          2.811772162336304,
+          2.7382176665084605,
+          2.5857340604373618,
+          2.635677497783344
+        ],
         "svalue_fit_se": 0.028656612801291097,
         "mass_g": 252.53052751738332,
         "svalue_diff_pct": -2.73056209419108,
@@ -202,7 +256,13 @@
         "ldm_fit_after_diff_pct": -8.104298206385552,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -4.207899384241809,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          4.831644492232945,
+          2.089303252527741,
+          -3.595761631697114,
+          -1.7337143653126885
+        ]
       },
       "f4a": {
         "tia_mbq_h": 7918.868030253372,
@@ -232,6 +292,12 @@
         ],
         "gate_fit_after": 2.658980182092924,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          2.792419088756159,
+          2.7193708592570656,
+          2.5679367786374203,
+          2.6175364615957784
+        ],
         "svalue_fit_se": null,
         "mass_g": 252.53052751738332,
         "svalue_diff_pct": -3.4000553817717827,
@@ -241,7 +307,13 @@
         "ldm_fit_after_diff_pct": -8.870477292769763,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -5.036422068109847,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          5.018424265133237,
+          2.2711969638151697,
+          -3.4239970673208275,
+          -1.5586321694404104
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 11286.724447298628,
@@ -271,6 +343,12 @@
         ],
         "gate_fit_after": 3.804020557139516,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.980021472230429,
+          3.875906182700478,
+          3.660067917262272,
+          3.730762106392035
+        ],
         "svalue_fit_se": null,
         "mass_g": 252.53052751738332,
         "svalue_diff_pct": 37.68343560782446,
@@ -280,7 +358,13 @@
         "ldm_fit_after_diff_pct": 30.436103627132315,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 35.857877040697005,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          4.626707780550454,
+          1.8897275785233258,
+          -3.784223500240247,
+          -1.9258163736782796
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 8377.008114833514,
@@ -310,6 +394,12 @@
         ],
         "gate_fit_after": 2.8801899420350896,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          2.9539723704396548,
+          2.8766979912038453,
+          2.7165028070731485,
+          2.768972041949645
+        ],
         "svalue_fit_se": null,
         "mass_g": 252.53052751738332,
         "svalue_diff_pct": 2.1886609131272605,
@@ -319,7 +409,13 @@
         "ldm_fit_after_diff_pct": -1.0930657547517986,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 2.8639265012532,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          2.5617209242954297,
+          -0.12124029669990932,
+          -5.683206255705575,
+          -3.861477969291849
+        ]
       },
       "challenge": {
         "q1": 2.6,
@@ -357,6 +453,12 @@
         ],
         "gate_fit_after": 2.559297026431381,
         "gate_fit_after_se": 0.06578029401678728,
+        "gate_hybrid": [
+          2.4547716079941098,
+          2.641355305305208,
+          2.4999305684499458,
+          2.638968207486958
+        ],
         "svalue_fit_se": 0.05198104716575967,
         "mass_g": 264.3982700422192,
         "svalue_diff_pct": -11.094920583368095,
@@ -366,7 +468,13 @@
         "ldm_fit_after_diff_pct": -8.421733792522446,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -4.146178785341537,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          -4.084145660225258,
+          3.2062819604900206,
+          -2.3196392356308215,
+          3.1130103396661335
+        ]
       },
       "f4a": {
         "tia_mbq_h": 7216.518109165092,
@@ -396,6 +504,12 @@
         ],
         "gate_fit_after": 2.5673758666122057,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          2.437630414247916,
+          2.6229112338106013,
+          2.4824740384467945,
+          2.620540804633157
+        ],
         "svalue_fit_se": null,
         "mass_g": 264.3982700422192,
         "svalue_diff_pct": -11.715727499310269,
@@ -405,7 +519,13 @@
         "ldm_fit_after_diff_pct": -8.010811810254914,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -3.8436005014155117,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -5.05362125007025,
+          2.1631179104163456,
+          -3.3069496862352277,
+          2.0707890384241034
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 10147.158873550885,
@@ -435,6 +555,12 @@
         ],
         "gate_fit_after": 3.628536781134837,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.427556435694299,
+          3.6880801236951037,
+          3.490611134972879,
+          3.6847470590373037
+        ],
         "svalue_fit_se": null,
         "mass_g": 264.3982700422192,
         "svalue_diff_pct": 24.136671667550335,
@@ -444,7 +570,13 @@
         "ldm_fit_after_diff_pct": 30.039890484520914,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 35.900253975087516,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          -5.5388813056948205,
+          1.6409739283845592,
+          -3.801136779956271,
+          1.5491169386709913
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 7387.4204973762835,
@@ -474,6 +606,12 @@
         ],
         "gate_fit_after": 2.6743737047764187,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          2.495358650090922,
+          2.6850273107251588,
+          2.541264266008757,
+          2.6826007447790703
+        ],
         "svalue_fit_se": null,
         "mass_g": 264.3982700422192,
         "svalue_diff_pct": -9.624969493355351,
@@ -483,7 +621,13 @@
         "ldm_fit_after_diff_pct": -3.937647928217758,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 0.16380916765612596,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -6.693718771081869,
+          0.39835891033899173,
+          -4.977219097313457,
+          0.30762492122766716
+        ]
       },
       "challenge": {
         "q1": 2.56,
@@ -521,6 +665,12 @@
         ],
         "gate_fit_after": 3.398174918502983,
         "gate_fit_after_se": 0.08968182712919592,
+        "gate_hybrid": [
+          3.1338305160762228,
+          2.9716686115162507,
+          3.336261317488103,
+          3.507623788296442
+        ],
         "svalue_fit_se": 0.14153063490957196,
         "mass_g": 286.61638061212074,
         "svalue_diff_pct": -13.145302500936983,
@@ -530,7 +680,13 @@
         "ldm_fit_after_diff_pct": -6.397549085263742,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -2.909288042771918,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -7.779011050532192,
+          -12.55104040302385,
+          -1.8219662760078137,
+          3.2208133017965768
+        ]
       },
       "f4a": {
         "tia_mbq_h": 9982.286233492241,
@@ -560,6 +716,12 @@
         ],
         "gate_fit_after": 3.34320564946362,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.0962914683197194,
+          2.9360720438805883,
+          3.2962974227328212,
+          3.4656072030901774
+        ],
         "svalue_fit_se": null,
         "mass_g": 286.61638061212074,
         "svalue_diff_pct": -14.185704213974205,
@@ -569,7 +731,13 @@
         "ldm_fit_after_diff_pct": -7.930943269240576,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -4.479838586753715,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -7.385551684010682,
+          -12.177940823004763,
+          -1.403091273739765,
+          3.661203242049904
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 14014.979553895784,
@@ -599,6 +767,12 @@
         ],
         "gate_fit_after": 4.576618475035126,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          4.3471465961181455,
+          4.122200936864513,
+          4.627951944331087,
+          4.865660326407084
+        ],
         "svalue_fit_se": null,
         "mass_g": 286.61638061212074,
         "svalue_diff_pct": 20.48197905184339,
@@ -608,7 +782,13 @@
         "ldm_fit_after_diff_pct": 25.922086447891402,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 30.760527858146446,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -5.014004994489274,
+          -9.929111212774288,
+          1.1216462454971543,
+          6.315620429114732
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 10433.707527914212,
@@ -638,6 +818,12 @@
         ],
         "gate_fit_after": 3.659720974613288,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.236312688894117,
+          3.0688477839828683,
+          3.4453633595897815,
+          3.622329706631309
+        ],
         "svalue_fit_se": null,
         "mass_g": 286.61638061212074,
         "svalue_diff_pct": -10.304989958990806,
@@ -647,7 +833,13 @@
         "ldm_fit_after_diff_pct": 0.9356606054740757,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 4.563456417522516,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -11.569414407717549,
+          -16.145307107541317,
+          -5.857211970815812,
+          -1.0216972343343733
+        ]
       },
       "challenge": {
         "q1": 3.14,
@@ -685,6 +877,12 @@
         ],
         "gate_fit_after": 1.258947238814277,
         "gate_fit_after_se": 0.03264980673173928,
+        "gate_hybrid": [
+          1.3225390906397685,
+          1.2521713156862297,
+          1.3382058167892235,
+          1.1917177863919972
+        ],
         "svalue_fit_se": 0.05448239412844204,
         "mass_g": 2039.4574979624763,
         "svalue_diff_pct": -39.85316902093259,
@@ -694,7 +892,13 @@
         "ldm_fit_after_diff_pct": -45.54745685283209,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -40.05013148503443,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          5.051192763676471,
+          -0.5382213741085051,
+          6.295623480583279,
+          -5.340132640157269
+        ]
       },
       "f4a": {
         "tia_mbq_h": 28982.286269517834,
@@ -724,6 +928,12 @@
         ],
         "gate_fit_after": 1.2589512969147982,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          1.321925304428028,
+          1.2515901869364294,
+          1.3375847596993953,
+          1.1911647139340638
+        ],
         "svalue_fit_se": null,
         "mass_g": 2039.4574979624763,
         "svalue_diff_pct": -39.88108297508044,
@@ -733,7 +943,13 @@
         "ldm_fit_after_diff_pct": -45.547541344288454,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -40.04993824215247,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          5.002100372552509,
+          -0.5847017272556987,
+          6.24594954366362,
+          -5.384368970178044
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 39894.891028821425,
@@ -763,6 +979,12 @@
         ],
         "gate_fit_after": 1.6995340884992876,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          1.8196654838740278,
+          1.7228473163308449,
+          1.841221142244533,
+          1.6396700390664976
+        ],
         "svalue_fit_se": null,
         "mass_g": 2039.4574979624763,
         "svalue_diff_pct": -17.244705225257416,
@@ -772,7 +994,13 @@
         "ldm_fit_after_diff_pct": -26.34412642725993,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -19.06980530955774,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          7.0684898989474165,
+          1.3717422903910759,
+          8.33681740802017,
+          -3.522380035674999
+        ]
       },
       "trapezoid extrap/fit2": {
         "failed": "ROI 'Liver': Tail fit on the last 2 points slower than the physical decay (Teff 222.3 h > T_phys 159.5 h): use tail 'phys'."
@@ -813,12 +1041,24 @@
         ],
         "gate_fit_after": 22.872774880738653,
         "gate_fit_after_se": 4.084702506446143,
+        "gate_hybrid": [
+          23.714220163776872,
+          23.002596949336855,
+          23.142429906148635,
+          23.105279839294322
+        ],
         "ldm_scaled_diff_pct": 9.161043659653911,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": 6.195219243289252,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 8.917975622565022,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          3.6788071732687166,
+          0.5675833792581297,
+          1.1789344616732977,
+          1.0165139987079685
+        ]
       },
       "f4a": {
         "tia_mbq_h": 27044.909792663166,
@@ -848,12 +1088,24 @@
         ],
         "gate_fit_after": 19.61645079886258,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          20.04238074115782,
+          19.44094315183159,
+          19.55912478889274,
+          19.527726928060233
+        ],
         "ldm_scaled_diff_pct": -7.741128149310139,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -9.210006966782846,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -6.5883295292258115,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          2.1712895297040014,
+          -0.8946962364933309,
+          -0.29223436266648806,
+          -0.45229318856951917
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 32061.771858841716,
@@ -883,12 +1135,24 @@
         ],
         "gate_fit_after": 23.165364016869113,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          23.760265564108856,
+          23.047260605906313,
+          23.18736507341638,
+          23.150142873062045
+        ],
         "ldm_scaled_diff_pct": 9.372999352114086,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": 7.063255168454341,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 10.311257223186242,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          2.5680647487625663,
+          -0.5098275635849969,
+          0.09497392974808783,
+          -0.06570647366466176
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 25267.710943252816,
@@ -918,12 +1182,24 @@
         ],
         "gate_fit_after": 18.17990179753089,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          18.725338226847317,
+          18.163422832268164,
+          18.27383841386761,
+          18.2445037968238
+        ],
         "ldm_scaled_diff_pct": -13.803724111283856,
         "ldm_scaled_in_iqr": false,
         "ldm_fit_after_diff_pct": -15.878174708794191,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -13.429039059376723,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          3.0002165874763342,
+          -0.09064386291108839,
+          0.5167058512355771,
+          0.35534845024127737
+        ]
       },
       "challenge": {
         "q1": 19.12,
@@ -961,12 +1237,24 @@
         ],
         "gate_fit_after": 34.419109202186654,
         "gate_fit_after_se": 19.583409734443283,
+        "gate_hybrid": [
+          34.50682586941352,
+          33.57388137898606,
+          34.85349879203402,
+          34.75785638779759
+        ],
         "ldm_scaled_diff_pct": -13.838096702679014,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -14.624839909547893,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -14.14539984488239,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          0.25484874321295425,
+          -2.45569348769461,
+          1.2620593615472409,
+          0.9841834767455593
+        ]
       },
       "f4a": {
         "tia_mbq_h": 1765.280324151923,
@@ -996,12 +1284,24 @@
         ],
         "gate_fit_after": 40.16755807186347,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          40.37476082765413,
+          39.283167795915034,
+          40.780385975246546,
+          40.66847944374924
+        ],
         "ldm_scaled_diff_pct": 0.8138578508996019,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -1.0998644255740153,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 0.1934598948951427,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          0.5158460353003269,
+          -2.201752654134903,
+          1.5256787636596547,
+          1.2470794739117164
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 1756.8715272995535,
@@ -1031,12 +1331,24 @@
         ],
         "gate_fit_after": 40.22002214028705,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          40.182438306908956,
+          39.09604500686334,
+          40.58613128575874,
+          40.47475781367242
+        ],
         "ldm_scaled_diff_pct": 0.33363766208673873,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -0.5913095081359954,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 0.32432561807693716,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -0.09344558102678535,
+          -2.794571145444147,
+          0.9102658974047939,
+          0.6333553783159473
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 1686.7039213309733,
@@ -1066,12 +1378,24 @@
         ],
         "gate_fit_after": 37.98384653685909,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          38.57759386941628,
+          37.53458997822611,
+          38.965163774135675,
+          38.85823844170172
+        ],
         "ldm_scaled_diff_pct": -3.6735825833736024,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -0.4870531549448165,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -5.253563140785511,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          1.5631574647950064,
+          -1.1827568811311084,
+          2.5835120103603115,
+          2.302009892531909
+        ]
       },
       "challenge": {
         "q1": 29.95,
@@ -1088,6 +1412,12 @@
         "ldm_scaled": 2.5155507244594353,
         "ldm_fit_after": 2.51032001809545,
         "gate_fit_after": 2.621900409758814,
+        "gate_hybrid": [
+          2.6291738443130055,
+          2.6911564520596096,
+          2.5439557877968366,
+          2.637250013709359
+        ],
         "svalue_diff_pct": -7.467643606965025,
         "svalue_in_iqr": false,
         "ldm_scaled_diff_pct": -8.525428201475084,
@@ -1095,7 +1425,13 @@
         "ldm_fit_after_diff_pct": -8.715635705619995,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -4.6581669178613065,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          0.27741078673770847,
+          2.6414444287441885,
+          -2.972829237596697,
+          0.5854381002959874
+        ]
       },
       "f4a": {
         "tia_mbq_h": 15135.386139418464,
@@ -1104,6 +1440,12 @@
         "ldm_scaled": 2.4981166401868746,
         "ldm_fit_after": 2.504772575428358,
         "gate_fit_after": 2.6140446206944166,
+        "gate_hybrid": [
+          2.610952101013547,
+          2.672505316621094,
+          2.5263244202404684,
+          2.6189721328335973
+        ],
         "svalue_diff_pct": -8.108944176483568,
         "svalue_in_iqr": false,
         "ldm_scaled_diff_pct": -9.159394902295471,
@@ -1111,7 +1453,13 @@
         "ldm_fit_after_diff_pct": -8.917360893514259,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -4.943831974748491,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -0.11830401273135172,
+          2.2364077286158635,
+          -3.3557269741878115,
+          0.18850145480193703
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 21433.883320849513,
@@ -1120,6 +1468,12 @@
         "ldm_scaled": 3.5376924047010383,
         "ldm_fit_after": 3.563842206640841,
         "gate_fit_after": 3.7179387830471153,
+        "gate_hybrid": [
+          3.6974471590782927,
+          3.784649658162671,
+          3.5775583190245834,
+          3.708773112734472
+        ],
         "svalue_diff_pct": 30.130402561759716,
         "svalue_in_iqr": false,
         "ldm_scaled_diff_pct": 28.643360170946842,
@@ -1127,7 +1481,13 @@
         "ldm_fit_after_diff_pct": 29.594262059666953,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 35.197773928986024,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          -0.5511554967569499,
+          1.7942972977323057,
+          -3.7757605010236395,
+          -0.24652558440275696
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 15764.428612209798,
@@ -1136,6 +1496,12 @@
         "ldm_scaled": 2.601940979664526,
         "ldm_fit_after": 2.6690643709011006,
         "gate_fit_after": 2.779228888861853,
+        "gate_hybrid": [
+          2.7194010429178013,
+          2.7835735320691253,
+          2.6311780332656935,
+          2.727698197525708
+        ],
         "svalue_diff_pct": -4.290829520343953,
         "svalue_in_iqr": true,
         "ldm_scaled_diff_pct": -5.383964375835426,
@@ -1143,7 +1509,13 @@
         "ldm_fit_after_diff_pct": -2.9431137854145195,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 1.0628686858855652,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -2.1526778950744174,
+          0.1563254910268208,
+          -5.327047951663633,
+          -1.8541362873227607
+        ]
       },
       "challenge": {
         "q1": 2.61,
@@ -1183,6 +1555,12 @@
         ],
         "gate_fit_after": 1.6968728983910373,
         "gate_fit_after_se": 0.03455263820806397,
+        "gate_hybrid": [
+          1.9049849690371263,
+          1.6594872279886599,
+          1.6810484128339023,
+          1.6567754028366724
+        ],
         "svalue_fit_se": 0.09999216456096725,
         "mass_g": 1704.3115619173968,
         "svalue_diff_pct": 9.566794851506376,
@@ -1192,7 +1570,13 @@
         "ldm_fit_after_diff_pct": -3.992577397599617,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 2.840781720668928,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          12.26444660901942,
+          -2.2032098242494302,
+          -0.9325675230089203,
+          -2.3630229224820054
+        ]
       },
       "f4a": {
         "tia_mbq_h": 35167.80130539705,
@@ -1222,6 +1606,12 @@
         ],
         "gate_fit_after": 1.6921545942131173,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          1.921044083261049,
+          1.6734767845366472,
+          1.6952197311993635,
+          1.6707420985691785
+        ],
         "svalue_fit_se": null,
         "mass_g": 1704.3115619173968,
         "svalue_diff_pct": 10.490448162303267,
@@ -1231,7 +1621,13 @@
         "ldm_fit_after_diff_pct": -4.146482299443221,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 2.5548238917040944,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          13.526511692885212,
+          -1.1037886101154748,
+          0.18113811803770474,
+          -1.265398310365129
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 42090.39501622143,
@@ -1261,6 +1657,12 @@
         ],
         "gate_fit_after": 2.0371319510311805,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          2.2991913428384754,
+          2.0028917446372696,
+          2.0289146741318675,
+          1.999618750354332
+        ],
         "svalue_fit_se": null,
         "mass_g": 1704.3115619173968,
         "svalue_diff_pct": 32.239902298270096,
@@ -1270,7 +1672,13 @@
         "ldm_fit_after_diff_pct": 15.243560560476155,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 23.462542486738226,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          12.864134386319082,
+          -1.6808045436908836,
+          -0.4033747983361313,
+          -1.8414713223588564
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 36123.92377859934,
@@ -1300,6 +1708,12 @@
         ],
         "gate_fit_after": 1.7515073288278886,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          1.9732723532079763,
+          1.7189743335071663,
+          1.7413084152185976,
+          1.7161652984301834
+        ],
         "svalue_fit_se": null,
         "mass_g": 1704.3115619173968,
         "svalue_diff_pct": 13.49440054604123,
@@ -1309,7 +1723,13 @@
         "ldm_fit_after_diff_pct": -0.9985334104869348,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 6.151959322902356,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          12.661381470124544,
+          -1.8574284437903765,
+          -0.5822935160720188,
+          -2.0178065952687785
+        ]
       },
       "challenge": {
         "q1": 1.58,
@@ -1347,6 +1767,12 @@
         ],
         "gate_fit_after": 3.55878894580844,
         "gate_fit_after_se": 0.35156733849104804,
+        "gate_hybrid": [
+          3.44237538980095,
+          3.885229339665209,
+          3.2913176664462256,
+          3.7200454194279002
+        ],
         "svalue_fit_se": 0.29354739473500957,
         "mass_g": 93.21034545800869,
         "svalue_diff_pct": -7.730060876354217,
@@ -1356,7 +1782,13 @@
         "ldm_fit_after_diff_pct": -5.21191651147761,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -1.1447515053211177,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -3.271156502399575,
+          9.172794420451712,
+          -7.515794935725073,
+          4.531217671938337
+        ]
       },
       "f4a": {
         "tia_mbq_h": 3852.3147549011255,
@@ -1386,6 +1818,12 @@
         ],
         "gate_fit_after": 3.8993676481174298,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.6951353908716387,
+          4.170506353602505,
+          3.532986096728324,
+          3.9931936318464123
+        ],
         "svalue_fit_se": null,
         "mass_g": 93.21034545800869,
         "svalue_diff_pct": -0.9550444209194486,
@@ -1395,7 +1833,13 @@
         "ldm_fit_after_diff_pct": 4.274340125928067,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 8.315768003261926,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -5.237573772875514,
+          6.95340193469518,
+          -9.39592222256833,
+          2.406184596989225
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 4512.1059787595495,
@@ -1425,6 +1869,12 @@
         ],
         "gate_fit_after": 4.558807490502781,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          4.328006289793903,
+          4.884794688337333,
+          4.138085463977459,
+          4.677113373894393
+        ],
         "svalue_fit_se": null,
         "mass_g": 93.21034545800869,
         "svalue_diff_pct": 16.008520764242085,
@@ -1434,7 +1884,13 @@
         "ldm_fit_after_diff_pct": 21.78339999104244,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 26.63354140285503,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          -5.062753827392341,
+          7.150712077964916,
+          -9.228773695792125,
+          2.5951059271108745
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 3932.211334382405,
@@ -1464,6 +1920,12 @@
         ],
         "gate_fit_after": 3.981712151925497,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.7717720878277374,
+          4.257002191444897,
+          3.6062598353615414,
+          4.076012023564029
+        ],
         "svalue_fit_se": null,
         "mass_g": 93.21034545800869,
         "svalue_diff_pct": 1.0991369399301565,
@@ -1473,7 +1935,13 @@
         "ldm_fit_after_diff_pct": 6.363354991429437,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 10.603115331263812,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -5.272607764884151,
+          6.913860897410018,
+          -9.429418858979854,
+          2.368324681454692
+        ]
       },
       "challenge": {
         "q1": 3.35,
@@ -1511,6 +1979,12 @@
         ],
         "gate_fit_after": 4.761820167442354,
         "gate_fit_after_se": 0.6481677985931572,
+        "gate_hybrid": [
+          4.374445872371107,
+          4.922811633253385,
+          5.440991561591699,
+          4.771337438227812
+        ],
         "svalue_fit_se": 0.4180401194323176,
         "mass_g": 194.17696478895564,
         "svalue_diff_pct": -17.323242542595253,
@@ -1520,7 +1994,13 @@
         "ldm_fit_after_diff_pct": -10.342669724864162,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -6.4475409146885205,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -8.135004713529792,
+          3.3808808428290815,
+          14.26285265439029,
+          0.19986623708576623
+        ]
       },
       "f4a": {
         "tia_mbq_h": 10298.620026603552,
@@ -1550,6 +2030,12 @@
         ],
         "gate_fit_after": 5.470961896304718,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          4.752561580660608,
+          5.348326649735793,
+          5.911296701518666,
+          5.183759419795462
+        ],
         "svalue_fit_se": null,
         "mass_g": 194.17696478895564,
         "svalue_diff_pct": -10.176878953430302,
@@ -1559,7 +2045,13 @@
         "ldm_fit_after_diff_pct": 3.472363676328305,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 7.484516626811755,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -13.131151875309966,
+          -2.2415664538215307,
+          8.048581100726837,
+          -5.249579177351671
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 12188.65101945465,
@@ -1589,6 +2081,12 @@
         ],
         "gate_fit_after": 6.348661152175188,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          5.624764716583503,
+          6.3298662251138245,
+          6.996154084832905,
+          6.135097165783593
+        ],
         "svalue_fit_se": null,
         "mass_g": 194.17696478895564,
         "svalue_diff_pct": 6.307706574930205,
@@ -1598,7 +2096,13 @@
         "ldm_fit_after_diff_pct": 20.01593524499612,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 24.728116938608814,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          -11.402347963454673,
+          -0.296045522210997,
+          10.19888945302856,
+          -3.363921640682044
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 10646.888770400661,
@@ -1628,6 +2132,12 @@
         ],
         "gate_fit_after": 5.511369125251321,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          4.913279098856193,
+          5.5291911732261685,
+          6.111199200215752,
+          5.3590587683115745
+        ],
         "svalue_fit_se": null,
         "mass_g": 194.17696478895564,
         "svalue_diff_pct": -7.139327762104209,
@@ -1637,7 +2147,13 @@
         "ldm_fit_after_diff_pct": 4.174774891432187,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 8.278371812403162,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -10.851931939286585,
+          0.3233687958440923,
+          10.88350392312143,
+          -2.7635666107339696
+        ]
       },
       "challenge": {
         "q1": 4.49,
@@ -1675,6 +2191,12 @@
         ],
         "gate_fit_after": 1.5647241743071205,
         "gate_fit_after_se": 0.03159320449864254,
+        "gate_hybrid": [
+          1.7137589906008812,
+          1.5263124980665934,
+          1.5708861358255901,
+          1.528747921406049
+        ],
         "svalue_fit_se": 0.05786613824997383,
         "mass_g": 1681.6701779604184,
         "svalue_diff_pct": -1.5601216687988528,
@@ -1684,7 +2206,13 @@
         "ldm_fit_after_diff_pct": -11.846564456162644,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -5.16823186017451,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          9.524670145762592,
+          -2.454852866163215,
+          0.39380496701268974,
+          -2.2992073294324955
+        ]
       },
       "f4a": {
         "tia_mbq_h": 30849.036866752675,
@@ -1714,6 +2242,12 @@
         ],
         "gate_fit_after": 1.5633997475144117,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          1.7100467091948646,
+          1.5230062563269908,
+          1.5674833403187665,
+          1.5254364041423918
+        ],
         "svalue_fit_se": null,
         "mass_g": 1681.6701779604184,
         "svalue_diff_pct": -1.773358496114552,
@@ -1723,7 +2257,13 @@
         "ldm_fit_after_diff_pct": -11.866816154810655,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -5.248500150641711,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          9.380004180862977,
+          -2.5836956448049175,
+          0.26119953075642854,
+          -2.428255692913883
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 37251.29572405823,
@@ -1753,6 +2293,12 @@
         ],
         "gate_fit_after": 1.8770846644331498,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          2.0649414742287884,
+          1.839083556776198,
+          1.8927911981485306,
+          1.842018045632874
+        ],
         "svalue_fit_se": null,
         "mass_g": 1681.6701779604184,
         "svalue_diff_pct": 18.612120256688634,
@@ -1762,7 +2308,13 @@
         "ldm_fit_after_diff_pct": 5.711109144470883,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 13.762706935342429,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          10.007902858892525,
+          -2.0244748879469143,
+          0.8367514802601672,
+          -1.8681426290840908
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 32354.822224107542,
@@ -1792,6 +2344,12 @@
         ],
         "gate_fit_after": 1.6267463518712726,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          1.7935165207880313,
+          1.597346357440768,
+          1.6439944311494006,
+          1.5998951242267527
+        ],
         "svalue_fit_se": null,
         "mass_g": 1681.6701779604184,
         "svalue_diff_pct": 3.0212235557518285,
@@ -1801,7 +2359,13 @@
         "ldm_fit_after_diff_pct": -8.418669764407705,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -1.4093120078016552,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          10.251762281496447,
+          -1.8072881735179736,
+          1.0602808027377675,
+          -1.6506093659673815
+        ]
       },
       "challenge": {
         "q1": 1.58,
@@ -1839,12 +2403,24 @@
         ],
         "gate_fit_after": 3.363586523454,
         "gate_fit_after_se": 0.364366279562302,
+        "gate_hybrid": [
+          3.4176499305147785,
+          3.4510041790985673,
+          3.455629579019203,
+          3.2875437876629268
+        ],
         "ldm_scaled_diff_pct": -1.8815004691868809,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -1.4349421893166348,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 2.8619731943119175,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          1.6073142963262343,
+          2.598941785353559,
+          2.7364557124781808,
+          -2.260763481505046
+        ]
       },
       "f4a": {
         "tia_mbq_h": 514.1503497331289,
@@ -1874,12 +2450,24 @@
         ],
         "gate_fit_after": 3.4778828925660887,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.4991025359828942,
+          3.5332517139789443,
+          3.537987350723868,
+          3.3658955827677364
+        ],
         "ldm_scaled_diff_pct": 0.45695068698607955,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": 1.9593403499124085,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 6.357275002021057,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          0.6101310501903878,
+          1.5920266185847076,
+          1.7281909717619115,
+          -3.219985067286857
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 618.376527657045,
@@ -1909,12 +2497,24 @@
         ],
         "gate_fit_after": 4.170256126037855,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          4.208424398116561,
+          4.249496139334866,
+          4.255191762430505,
+          4.048214348212444
+        ],
         "ldm_scaled_diff_pct": 20.82111852511066,
         "ldm_scaled_in_iqr": false,
         "ldm_fit_after_diff_pct": 22.37582818095134,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 27.530768380362545,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          0.9152500691838705,
+          1.900123419332922,
+          2.0367007163501816,
+          -2.926481590984731
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 535.8298577974996,
@@ -1944,12 +2544,24 @@
         ],
         "gate_fit_after": 3.5867844197092156,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.64664463468277,
+          3.6822337365846223,
+          3.687169054755523,
+          3.5078209173869164
+        ],
         "ldm_scaled_diff_pct": 4.692788071266829,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": 5.45527459676598,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 9.68759693300354,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          1.6689103098760372,
+          2.66113893968416,
+          2.7987362299975116,
+          -2.2015123598842057
+        ]
       },
       "challenge": {
         "q1": 2.8,
@@ -1987,12 +2599,24 @@
         ],
         "gate_fit_after": 22.875663292078784,
         "gate_fit_after_se": 29.526508119546705,
+        "gate_hybrid": [
+          23.005751905823463,
+          25.623676400703882,
+          22.29266274639906,
+          22.259704346464556
+        ],
         "ldm_scaled_diff_pct": -36.77719631492733,
         "ldm_scaled_in_iqr": false,
         "ldm_fit_after_diff_pct": -37.14811474045886,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": -36.332693314559464,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          0.5686769038505846,
+          12.01282373122121,
+          -2.548562366196394,
+          -2.6926386253793066
+        ]
       },
       "f4a": {
         "tia_mbq_h": 1666.030961722443,
@@ -2022,12 +2646,24 @@
         ],
         "gate_fit_after": 35.51772475749302,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          36.04963664431163,
+          40.15188147373591,
+          34.93223760438978,
+          34.88059233120416
+        ],
         "ldm_scaled_diff_pct": -0.9309015496863138,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -2.5725885749028343,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -1.1474401405704993,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          1.4975956102210475,
+          13.047448134371953,
+          -1.6484365400678436,
+          -1.7938435827155375
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 1997.5554951445233,
@@ -2057,12 +2693,24 @@
         ],
         "gate_fit_after": 43.57847982283196,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          43.22317617816575,
+          48.14172924813557,
+          41.883425210898345,
+          41.821503012799745
+        ],
         "ldm_scaled_diff_pct": 18.78291973868307,
         "ldm_scaled_in_iqr": false,
         "ldm_fit_after_diff_pct": 19.437612234119594,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 21.287169003150463,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          -0.815319043047602,
+          10.471336870527548,
+          -3.889659801867451,
+          -4.031753326814503
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 1671.8722941274943,
@@ -2092,12 +2740,24 @@
         ],
         "gate_fit_after": 36.74534172901068,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          36.176031600683295,
+          40.29265946151943,
+          35.05471480690739,
+          35.00288845833076
+        ],
         "ldm_scaled_diff_pct": -0.583551741421795,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": 0.5539959791644344,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 2.269250567800407,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -1.5493395939162324,
+          9.653788931041873,
+          -4.600928560064332,
+          -4.741970515691918
+        ]
       },
       "challenge": {
         "q1": 25.13,
@@ -2135,12 +2795,24 @@
         ],
         "gate_fit_after": 3.1853312040235364,
         "gate_fit_after_se": 0.14314661979432963,
+        "gate_hybrid": [
+          3.2905020664487217,
+          3.1474442178987196,
+          3.162387112614584,
+          3.145910305359594
+        ],
         "ldm_scaled_diff_pct": -3.1226725539267086,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -4.8474134563594955,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 0.48363419632606597,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          3.301724551981877,
+          -1.1894206190225964,
+          -0.7203047325179401,
+          -1.2375761306751443
+        ]
       },
       "f4a": {
         "tia_mbq_h": 2794.528616079995,
@@ -2170,12 +2842,24 @@
         ],
         "gate_fit_after": 3.236994621229477,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.3693521979928023,
+          3.222866261586058,
+          3.238167232118378,
+          3.221295591979759
+        ],
         "ldm_scaled_diff_pct": -0.8012061459125586,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -2.9599949498343547,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 2.1133949914661443,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          4.088903203461403,
+          -0.43646534197986364,
+          0.03622529618092507,
+          -0.48498780772626704
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 3362.303590816245,
@@ -2205,12 +2889,24 @@
         ],
         "gate_fit_after": 3.902531719793948,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          4.053916259382299,
+          3.877668219855915,
+          3.8960779465868445,
+          3.875778431350313
+        ],
         "ldm_scaled_diff_pct": 19.353388926145463,
         "ldm_scaled_in_iqr": false,
         "ldm_fit_after_diff_pct": 16.86611216310925,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 23.108256144919515,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          3.879136685052842,
+          -0.6371120524638729,
+          -0.1653740102705581,
+          -0.6855367326789485
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 2900.074726394219,
@@ -2240,12 +2936,24 @@
         ],
         "gate_fit_after": 3.3700527220620566,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          3.496608729463096,
+          3.3445901888402045,
+          3.3604690593140125,
+          3.3429601968614024
+        ],
         "ldm_scaled_diff_pct": 2.94541744524186,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": 0.8594634370042709,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 6.310811421515994,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          3.7553123894038754,
+          -0.7555529637611191,
+          -0.2843772349703788,
+          -0.8039199215873705
+        ]
       },
       "challenge": {
         "q1": 2.86,
@@ -2283,12 +2991,24 @@
         ],
         "gate_fit_after": 4.0764337376211826,
         "gate_fit_after_se": 0.30730159860936707,
+        "gate_hybrid": [
+          4.156249027148021,
+          4.1140410814081525,
+          3.978987981429426,
+          4.061917838455248
+        ],
         "ldm_scaled_diff_pct": -4.234201522154191,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": -4.979705819848346,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -1.5354169656719097,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          1.9579685250425527,
+          0.9225550127282434,
+          -2.390465844996703,
+          -0.3560930975516241
+        ]
       },
       "f4a": {
         "tia_mbq_h": 1215.3864632261761,
@@ -2318,12 +3038,24 @@
         ],
         "gate_fit_after": 4.281666904426184,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          4.384102699694218,
+          4.3395808321020635,
+          4.1971238579526835,
+          4.284600091377909
+        ],
         "ldm_scaled_diff_pct": 1.0158662059745138,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": 0.29142684061733704,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 3.421905904014122,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          2.392427938804409,
+          1.3526023618514182,
+          -1.9745358142200242,
+          0.06850572492438367
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 1441.734971697686,
@@ -2353,12 +3085,24 @@
         ],
         "gate_fit_after": 5.090908739055003,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          5.200579710987899,
+          5.147766276368497,
+          4.978778709197302,
+          5.082546151683673
+        ],
         "ldm_scaled_diff_pct": 19.82864003512066,
         "ldm_scaled_in_iqr": false,
         "ldm_fit_after_diff_pct": 19.085974326606504,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 22.968810122101523,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          2.1542513832855326,
+          1.1168445601334565,
+          -2.202554310146898,
+          -0.16426512043273833
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 1235.7413795037098,
@@ -2388,12 +3132,24 @@
         ],
         "gate_fit_after": 4.375982757055077,
         "gate_fit_after_se": null,
+        "gate_hybrid": [
+          4.457526294661294,
+          4.412258788611926,
+          4.267415989155373,
+          4.356357247460765
+        ],
         "ldm_scaled_diff_pct": 2.7076486649194598,
         "ldm_scaled_in_iqr": true,
         "ldm_fit_after_diff_pct": 2.3044335026310314,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 5.70006659553326,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          1.8634337046861127,
+          0.8289802216054021,
+          -2.4809688229385563,
+          -0.4484823337722599
+        ]
       },
       "challenge": {
         "q1": 3.48,
@@ -2410,6 +3166,12 @@
         "ldm_scaled": 3.8796584875138937,
         "ldm_fit_after": 4.172740248614974,
         "gate_fit_after": 4.353401685152142,
+        "gate_hybrid": [
+          4.07214090421883,
+          4.586274249244053,
+          4.614147309112712,
+          4.427087235875692
+        ],
         "svalue_diff_pct": -14.767114615526399,
         "svalue_in_iqr": true,
         "ldm_scaled_diff_pct": -15.659598097524041,
@@ -2417,7 +3179,13 @@
         "ldm_fit_after_diff_pct": -9.28825546489186,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": -5.3608329314751675,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -6.460712823551063,
+          5.349209214627604,
+          5.989468531008257,
+          1.6925971011327645
+        ]
       },
       "f4a": {
         "tia_mbq_h": 14150.934781504679,
@@ -2426,6 +3194,12 @@
         "ldm_scaled": 4.20114315125229,
         "ldm_fit_after": 4.7531382939543665,
         "gate_fit_after": 4.937419519284014,
+        "gate_hybrid": [
+          4.409599115261992,
+          4.966303398430081,
+          4.996510296649737,
+          4.793903408253746
+        ],
         "svalue_diff_pct": -7.704542082948551,
         "svalue_in_iqr": true,
         "ldm_scaled_diff_pct": -8.670801059732824,
@@ -2433,7 +3207,13 @@
         "ldm_fit_after_diff_pct": 3.3290933468340667,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 7.33520694095684,
-        "gate_fit_after_in_iqr": true
+        "gate_fit_after_in_iqr": true,
+        "gate_hybrid_vs_fit_after_pct": [
+          -10.690207748410296,
+          0.584999492817162,
+          1.1967947454117,
+          -2.906702792212401
+        ]
       },
       "trapezoid ramp/phys": {
         "tia_mbq_h": 16700.7569982142,
@@ -2442,6 +3222,12 @@
         "ldm_scaled": 4.958136827503344,
         "ldm_fit_after": 5.523321669543899,
         "gate_fit_after": 5.741021630543328,
+        "gate_hybrid": [
+          5.204177945258171,
+          5.861160660554403,
+          5.896834965927688,
+          5.657673950912316
+        ],
         "svalue_diff_pct": 8.925768090139407,
         "svalue_in_iqr": false,
         "ldm_scaled_diff_pct": 7.7855832065944375,
@@ -2449,7 +3235,13 @@
         "ldm_fit_after_diff_pct": 20.072210207476072,
         "ldm_fit_after_in_iqr": false,
         "gate_fit_after_diff_pct": 24.804818055289736,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          -9.351013109392348,
+          2.092642002460199,
+          2.7140349821259013,
+          -1.4517917714782058
+        ]
       },
       "trapezoid extrap/fit2": {
         "tia_mbq_h": 14579.100104783065,
@@ -2458,6 +3250,12 @@
         "ldm_scaled": 4.328257284930989,
         "ldm_fit_after": 4.802284564180888,
         "gate_fit_after": 4.992064082925093,
+        "gate_hybrid": [
+          4.543046109969986,
+          5.116559660005594,
+          5.147706681040929,
+          4.9389194601003545
+        ],
         "svalue_diff_pct": -4.912149409195554,
         "svalue_in_iqr": true,
         "ldm_scaled_diff_pct": -5.907450327587194,
@@ -2465,7 +3263,13 @@
         "ldm_fit_after_diff_pct": 4.397490525671488,
         "ldm_fit_after_in_iqr": true,
         "gate_fit_after_diff_pct": 8.523132237502029,
-        "gate_fit_after_in_iqr": false
+        "gate_fit_after_in_iqr": false,
+        "gate_hybrid_vs_fit_after_pct": [
+          -8.994635595543176,
+          2.4938697703486445,
+          3.1178004835354045,
+          -1.0645821436169989
+        ]
       },
       "challenge": {
         "q1": 3.78,
