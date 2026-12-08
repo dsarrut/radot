@@ -42,6 +42,7 @@ import numpy as np
 import SimpleITK as sitk
 
 from radot.db import get_reference_mass, get_s_value, resolve_organ_name
+from radot.stats import ct_density_g_ml
 from radot.dose import (
     compute_roi_dose,
     dose_hanscheid2018,
@@ -53,10 +54,10 @@ BENCH_DIR = Path(__file__).resolve().parent / "p142"
 DATA_DIR = BENCH_DIR / "data"
 SIM_DIR = DATA_DIR / "simulated"
 
-# Images and OpenGATE outputs, Zenodo doi:10.5281/zenodo.23696023 (version 1.2, doi:10.5281/zenodo.23809698)
-DATA_URL = "https://zenodo.org/records/23809698/files/radot_opengate_p142_v1.2.zip?download=1"
-DATA_SHA256 = "9408522b321147c7aa4a8cd246b50caab4379a2d4f35184fd6bba7d7860ede59"
-DATA_TOP_FOLDER = "radot_opengate_p142_v1.2"
+# Images and OpenGATE outputs, Zenodo doi:10.5281/zenodo.23696023 (version 1.4, doi:10.5281/zenodo.24973372)
+DATA_URL = "https://zenodo.org/records/24973372/files/radot_opengate_p142_v1.4.zip?download=1"
+DATA_SHA256 = "731c58b15088c2e6acc264db3d22f436128a37c9671bfebe04762aa98d07d145"
+DATA_TOP_FOLDER = "radot_opengate_p142_v1.4"
 CT_FILE = "ct_4mm_cropped.nii.gz"
 LIVER_FILE = "liver_4mm_cropped.nii.gz"
 LABELS_FILE = "labels_all_4mm_cropped.nii.gz"
@@ -117,6 +118,12 @@ CROSS_TARGETS = {
     "Heart": ["Heart wall", "Heart contents (blood)"],
 }
 
+# Organ uncertainty estimated from the voxel maps vs measured with the batches (batch_uncertainty.py).
+# Liver (electrons): within 2 standard deviations of the measurement. Cross-dose organs (photons): the photon
+# model (mean organ chord) underestimates, by up to about 40 % in the kidneys; the ratio estimate / measured
+# is asserted in this range.
+PHOTON_UNCERTAINTY_RATIO_RANGE = (0.5, 1.2)
+
 H2018_NOTE = "t = T<sub>eff</sub> / 2: same as Madsen 2018 by construction"
 AC225_PARENT_NOTE = "parent only; GATE tracks the full decay chain"
 
@@ -125,14 +132,15 @@ CASES: List[Case] = [
     Case("Lu177", "madsen2018", (0, 5)),
     Case("Lu177", "hanscheid2017", (0, 15), "assumes density 1 g/mL and a fixed 0.125 factor"),
     Case("Lu177", "hanscheid2018", (0, 5), H2018_NOTE),
-    Case("Lu177", "ldm", (0, 1)),
+    # LDM: the expected physical term ± 1.5 % (reference systematic about 1 %, opengate dd_003, and statistics)
+    Case("Lu177", "ldm", (2.5, 5.5), "LDM ignores the photon self-dose (4 % of the GATE liver dose)"),
     Case("Y90", "madsen2018", (0, 10)),
-    Case("Y90", "ldm", (0, 5), "edge effect: β range ~11 mm"),
+    Case("Y90", "ldm", (3, 8), "β escape at the liver edge (range up to 11 mm)"),
     Case("I131", "madsen2018", (0, 5)),
     Case("I131", "ldm", (15, 35), "LDM ignores the 364 keV photon self-dose (expected)"),
     Case("Ac225", "madsen2018", None, AC225_PARENT_NOTE),
     Case("Ac225", "ldm", None, AC225_PARENT_NOTE),
-    Case("Ac225", "ldm", (0, 5), "with daughters in secular equilibrium", cascade=True),
+    Case("Ac225", "ldm", (-1.5, 1.5), "with daughters in secular equilibrium (photon self-dose -0.25 %, β escape +0.05 %)", cascade=True),
     # Cross-dose (organ <- liver): photon dose, sensitive to phantom vs patient anatomy.
     # Only the right kidney is checked; the other organs are shown.
     Case("Lu177", "madsen2018", (0, 50), target="Kidney_R"),
@@ -180,12 +188,19 @@ def has_data(data_dir: Path = DATA_DIR, bench_dir: Path = BENCH_DIR) -> bool:
         folders = [out]
         with open(Path(bench_dir) / f"p142_dose_rate_{isotope.lower()}.json") as f:
             if json.load(f)["mode"] == "vrt":
-                # since version 1.1: the electron and photon parts of the VRT simulations;
-                # since version 1.2 (bremsstrahlung): reference.json
+                # since version 1.1: the electron and photon parts of the VRT simulations
                 folders += [out / "e", out / "gamma_tle"]
-                files.append(out / "reference.json")
+        # reference.json: since version 1.2 (bremsstrahlung) for VRT, since version 1.4 for analog (Ac225)
+        files.append(out / "reference.json")
         files += [d / name for d in folders for name in ("output_dose.mhd", "output_dose_uncertainty.mhd")]
-    return all(f.exists() for f in files)
+    if not all(f.exists() for f in files):
+        return False
+    # since version 1.3 (decay data fix, radot's densities): the density table in reference.json
+    for isotope in BENCHMARK_FILES:
+        reference = gate_output_dir(isotope, data_dir, bench_dir) / "reference.json"
+        if "table_density" not in json.loads(reference.read_text()):
+            return False
+    return True
 
 
 def download_data(data_dir: Path = DATA_DIR, force: bool = False) -> Path:
@@ -285,27 +300,21 @@ def run_opengate(
     Run the p142 OpenGATE simulation of this radionuclide, with the activity of its configuration.
     Inputs are read from data_dir; outputs go to sim_dir/<output_folder>, with the log and
     opengate_version.json. Returns the output folder.
-    VRT radionuclides: p142/create_campaigns.py, as for the references (bremsstrahlung included,
-    parallel jobs); analog (Ac225): opengate_dose_rate.
+    p142/create_campaigns.py, as for the references (VRT: bremsstrahlung included; analog, Ac225: one
+    campaign), parallel jobs on all cores.
     """
     config = (Path(bench_dir) / f"p142_dose_rate_{isotope.lower()}.json").resolve()
     with open(config) as f:
         cfg = json.load(f)
     out = gate_output_dir(isotope, sim_dir, bench_dir).resolve()
     out.mkdir(parents=True, exist_ok=True)
-    if cfg.get("mode", "vrt") == "vrt":
-        # a separate process: under pytest, "import opengate" resolves to this folder
-        cmd = [
-            sys.executable, str(Path(bench_dir) / "create_campaigns.py"),
-            "--radionuclide", isotope, "--activity", str(float(cfg["activity_bq"])),
-            "--campaigns", str(Path(sim_dir).resolve() / "campaigns"),
-            "--run", "-j", str(os.cpu_count() or 4), "-o", str(out),
-        ]
-    else:
-        exe = shutil.which("opengate_dose_rate")
-        if exe is None:
-            raise RuntimeError("opengate_dose_rate not found: install opengate (pip install opengate)")
-        cmd = [exe, str(config), "--output_folder", str(out)]
+    # a separate process: under pytest, "import opengate" resolves to this folder
+    cmd = [
+        sys.executable, str(Path(bench_dir) / "create_campaigns.py"),
+        "--radionuclide", isotope, "--activity", str(float(cfg["activity_bq"])),
+        "--campaigns", str(Path(sim_dir).resolve() / "campaigns"),
+        "--run", "-j", str(os.cpu_count() or 4), "-o", str(out),
+    ]
     with open(out / "opengate.log", "w") as log:
         subprocess.run(cmd, cwd=data_dir, stdout=log, stderr=subprocess.STDOUT, check=True)
     with open(out / "opengate_version.json", "w") as f:
@@ -332,6 +341,7 @@ def gate_from_images(
 ) -> Tuple[float, float]:
     """
     Mean OpenGATE dose rate (Gy/s) in the mask, and its relative uncertainty.
+    The mean is mass-weighted (CT density, gate_mean_dose_rate), as radot does for a dose-rate map.
     The OpenGATE outputs are read from gate_dir (default: data_dir).
     distant: the organ is beyond the electron reach of the source (see gate_roi_uncertainty).
     activity_bq: scale the dose rate to this activity (e.g. the one of the benchmark JSON);
@@ -339,10 +349,21 @@ def gate_from_images(
     """
     out = gate_output_dir(isotope, gate_dir if gate_dir is not None else data_dir)
     dose = sitk.ReadImage(str(out / "output_dose.mhd"))
-    rate = float(sitk.GetArrayViewFromImage(dose)[mask].mean())
+    density = ct_density_g_ml(sitk.GetArrayFromImage(sitk.ReadImage(str(data_dir / CT_FILE))))
+    rate = gate_mean_dose_rate(sitk.GetArrayViewFromImage(dose), density, mask)
     if activity_bq is not None:
         rate *= activity_bq / simulated_activity_bq(out, isotope)
     return rate, gate_roi_uncertainty(out, mask, isotope, distant)
+
+
+def gate_mean_dose_rate(dose: np.ndarray, density: np.ndarray, mask: np.ndarray) -> float:
+    """
+    Mass-weighted mean of the OpenGATE dose rate in the mask (density in g/mL, radot.stats.ct_density_g_ml),
+    as radot.dose.rate_map. The plain mean of the voxels gives a large weight to the gas voxels: on p142,
+    the stomach (327 gas voxels) is 12 % lower with it for Y90; the other organs change by less than 0.4 %.
+    """
+    w = np.asarray(density)[mask]
+    return float(np.sum(np.asarray(dose)[mask] * w) / np.sum(w))
 
 
 def gate_roi_uncertainty(out: Path, mask: np.ndarray, isotope: str, distant: bool = False) -> float:

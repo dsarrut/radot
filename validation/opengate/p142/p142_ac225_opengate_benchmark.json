@@ -4,19 +4,33 @@
   "roi_name": "Liver",
   "radionuclide": "Ac225",
   "phantom": "male",
-  "total_activity_bq": 100000.0,
+  "total_activity_bq": 10000000.0,
   "teff_h": 240.0,
   "time_from_injection_h": 0.0,
   "num_voxels": 20572,
   "roi_volume_ml": 1316.608,
-  "roi_mass_g": 1423.515625,
+  "roi_mass_g": 1423.515512516406,
   "opengate": {
-    "mean_dose_rate_gy_s": 3.1459261973715576e-07,
+    "mean_dose_rate_gy_s": 3.2281969933262015e-05,
     "simulation_mode": "analog",
-    "uncertainty_min_fraction": 0.0031311166574411182,
-    "uncertainty_max_fraction": 0.4351331054560687,
-    "uncertainty_estimate_fraction": 0.005752228601894677,
-    "mean_voxel_uncertainty_fraction": 0.4351331054560687
+    "opengate": {
+      "version": "10.1.2",
+      "commit": "944dd0aea",
+      "dirty": false
+    },
+    "bremsstrahlung": true,
+    "database": "Geant4 radioactive decay",
+    "voxel_navigation": "auto",
+    "table_density": "radot_density_table.txt",
+    "table_density_sha256": "e3276b7f733c338274e94cdb511a35fed174a728b362bdb7d1095bc243b5b97b",
+    "density_tolerance_gcm3": 0.005,
+    "table_mat": "opengate default",
+    "geant4": "geant4-11-04-patch-03 [MT]",
+    "radionuclide_data": "0.1.1",
+    "uncertainty_min_fraction": 0.00031188447988435807,
+    "uncertainty_max_fraction": 0.04470652321173533,
+    "uncertainty_estimate_fraction": 0.0005729683758075012,
+    "mean_voxel_uncertainty_fraction": 0.04470652321173533
   },
   "cross_doses": [
     {
@@ -24,13 +38,13 @@
       "source_roi_name": "Liver",
       "target_num_voxels": 2270,
       "target_volume_ml": 145.28,
-      "target_mass_g": 161.4965362548828,
+      "target_mass_g": 161.49653807884408,
       "min_distance_to_source_mm": 14.966629981994629,
       "opengate": {
-        "mean_dose_rate_gy_s": 8.632199918196988e-11,
-        "uncertainty_min_fraction": 0.041305894935342174,
-        "uncertainty_max_fraction": 0.8754126663343189,
-        "uncertainty_estimate_fraction": 0.07588377447045021
+        "mean_dose_rate_gy_s": 8.843753220058907e-09,
+        "uncertainty_min_fraction": 0.004373350477239713,
+        "uncertainty_max_fraction": 0.19569561758295076,
+        "uncertainty_estimate_fraction": 0.008034357851695945
       }
     },
     {
@@ -38,13 +52,13 @@
       "source_roi_name": "Liver",
       "target_num_voxels": 2311,
       "target_volume_ml": 147.904,
-      "target_mass_g": 165.00022888183594,
+      "target_mass_g": 165.00021419346047,
       "min_distance_to_source_mm": 91.38927459716797,
       "opengate": {
-        "mean_dose_rate_gy_s": 1.181923849874792e-11,
-        "uncertainty_min_fraction": 0.11186739524912694,
-        "uncertainty_max_fraction": 0.9833309899048837,
-        "uncertainty_estimate_fraction": 0.20551352791095606
+        "mean_dose_rate_gy_s": 1.1945280237412944e-09,
+        "uncertainty_min_fraction": 0.010804250519624956,
+        "uncertainty_max_fraction": 0.4253078627839313,
+        "uncertainty_estimate_fraction": 0.019848675619710862
       }
     },
     {
@@ -52,13 +66,13 @@
       "source_roi_name": "Liver",
       "target_num_voxels": 2733,
       "target_volume_ml": 174.912,
-      "target_mass_g": 188.06117248535156,
+      "target_mass_g": 188.06115240501404,
       "min_distance_to_source_mm": 62.60990524291992,
       "opengate": {
-        "mean_dose_rate_gy_s": 1.9605347424957474e-11,
-        "uncertainty_min_fraction": 0.09738492289969496,
-        "uncertainty_max_fraction": 0.968567503100465,
-        "uncertainty_estimate_fraction": 0.17890752730840007
+        "mean_dose_rate_gy_s": 1.527886689628391e-09,
+        "uncertainty_min_fraction": 0.009255588034154367,
+        "uncertainty_max_fraction": 0.4026490358456688,
+        "uncertainty_estimate_fraction": 0.01700360096481588
       }
     },
     {
@@ -66,13 +80,13 @@
       "source_roi_name": "Liver",
       "target_num_voxels": 1330,
       "target_volume_ml": 85.12,
-      "target_mass_g": 88.86204528808594,
+      "target_mass_g": 88.86203043824912,
       "min_distance_to_source_mm": 16.492422103881836,
       "opengate": {
-        "mean_dose_rate_gy_s": 5.563919859022329e-11,
-        "uncertainty_min_fraction": 0.08820931755993426,
-        "uncertainty_max_fraction": 0.9457675735956469,
-        "uncertainty_estimate_fraction": 0.1620508639357223
+        "mean_dose_rate_gy_s": 5.220524670355404e-09,
+        "uncertainty_min_fraction": 0.007573818803362243,
+        "uncertainty_max_fraction": 0.2529666068138562,
+        "uncertainty_estimate_fraction": 0.013913993604400633
       }
     },
     {
@@ -80,13 +94,13 @@
       "source_roi_name": "Liver",
       "target_num_voxels": 77,
       "target_volume_ml": 4.928,
-      "target_mass_g": 5.010290145874023,
+      "target_mass_g": 5.0102898493633266,
       "min_distance_to_source_mm": 4.0,
       "opengate": {
-        "mean_dose_rate_gy_s": 1.532929233965313e-10,
-        "uncertainty_min_fraction": 0.2250684569850655,
-        "uncertainty_max_fraction": 0.8291543263636305,
-        "uncertainty_estimate_fraction": 0.41347715760671616
+        "mean_dose_rate_gy_s": 1.9447902160074703e-08,
+        "uncertainty_min_fraction": 0.03804499707082717,
+        "uncertainty_max_fraction": 0.16714850336797338,
+        "uncertainty_estimate_fraction": 0.0698931225669054
       }
     },
     {
@@ -94,13 +108,13 @@
       "source_roi_name": "Liver",
       "target_num_voxels": 113,
       "target_volume_ml": 7.232,
-      "target_mass_g": 7.232762336730957,
+      "target_mass_g": 7.232762135251045,
       "min_distance_to_source_mm": 53.06599807739258,
       "opengate": {
-        "mean_dose_rate_gy_s": 2.335103268052287e-11,
-        "uncertainty_min_fraction": 0.30883818505123883,
-        "uncertainty_max_fraction": 0.9607933555005761,
-        "uncertainty_estimate_fraction": 0.5673719748470869
+        "mean_dose_rate_gy_s": 3.1877105777107756e-09,
+        "uncertainty_min_fraction": 0.033139692171230827,
+        "uncertainty_max_fraction": 0.32304933203822384,
+        "uncertainty_estimate_fraction": 0.06088150203931642
       }
     },
     {
@@ -108,13 +122,13 @@
       "source_roi_name": "Liver",
       "target_num_voxels": 2990,
       "target_volume_ml": 191.36,
-      "target_mass_g": 175.92388916015625,
+      "target_mass_g": 175.92387589797175,
       "min_distance_to_source_mm": 4.0,
       "opengate": {
-        "mean_dose_rate_gy_s": 1.0421460320478626e-10,
-        "uncertainty_min_fraction": 0.12279461562514828,
-        "uncertainty_max_fraction": 0.9130660271466552,
-        "uncertainty_estimate_fraction": 0.22558811358210276
+        "mean_dose_rate_gy_s": 1.0070329719279867e-08,
+        "uncertainty_min_fraction": 0.011858909548560516,
+        "uncertainty_max_fraction": 0.24671246480829756,
+        "uncertainty_estimate_fraction": 0.021786207974844353
       }
     },
     {
@@ -122,13 +136,13 @@
       "source_roi_name": "Liver",
       "target_num_voxels": 9771,
       "target_volume_ml": 625.344,
-      "target_mass_g": 689.3963012695312,
+      "target_mass_g": 689.3961818989854,
       "min_distance_to_source_mm": 4.0,
       "opengate": {
-        "mean_dose_rate_gy_s": 5.971073024975699e-11,
-        "uncertainty_min_fraction": 0.02653490372768945,
-        "uncertainty_max_fraction": 0.9029052052902748,
-        "uncertainty_estimate_fraction": 0.04874773088003582
+        "mean_dose_rate_gy_s": 6.219373031501159e-09,
+        "uncertainty_min_fraction": 0.003354071262395298,
+        "uncertainty_max_fraction": 0.22866994148712788,
+        "uncertainty_estimate_fraction": 0.006161822365350831
       }
     }
   ]

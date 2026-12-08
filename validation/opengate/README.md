@@ -10,6 +10,7 @@ The results are published in [docs/7_validation_opengate.md](../../docs/7_valida
 | `report.py` | Writes `docs/7_validation_opengate.md` |
 | `p142/prepare/` | Preparation of the simulation inputs |
 | `p142/p142_dose_rate_*.json` | OpenGATE configuration, one per radionuclide |
+| `p142/radot_density_table.txt` | HU to density of radot, used by OpenGATE (same voxel mass in both) |
 | `p142/run_references.zsh`, `p142/create_campaigns.py` | Run the reference simulations with `opengate_jobs` (bremsstrahlung included) |
 | `p142/create_benchmark_json.py` | OpenGATE outputs → `p142/p142_*_opengate_benchmark.json` |
 | `p142/p142_*_opengate_benchmark.json` | Reference values used by the tests and the report |
@@ -35,12 +36,12 @@ python validation/opengate/report.py         # regenerate docs/7_validation_open
   of the OpenGATE images. On p142, both levels agree within 0.02 percentage points.
 - `simulate` level: needs opengate. Reruns the 4 simulations on the downloaded inputs, at the activity
   of the configurations (1 MBq; 0.5 MBq for I-131, 0.1 MBq for Ac-225): Lu-177, Y-90 and I-131 as the
-  references (`create_campaigns.py`, parallel jobs on all cores, bremsstrahlung included), Ac-225 with
-  `opengate_dose_rate`. Outputs in `p142/data/simulated/` (the reference outputs are not modified). Then
+  references (`create_campaigns.py`, parallel jobs on all cores, bremsstrahlung included), Ac-225 too
+  (analog, one campaign). Outputs in `p142/data/simulated/` (the reference outputs are not modified). Then
   checks that the new OpenGATE values agree with the stored ones within 3 combined standard uncertainties
   (per MBq), and runs the radot comparisons against the new outputs. Each output folder also contains the
-  OpenGATE log, `opengate_version.json` (version and git commit) and, for the VRT runs, `reference.json`
-  (simulated activity), which `create_benchmark_json.py` copies into the benchmark JSON.
+  OpenGATE log, `opengate_version.json` (version and git commit) and `reference.json`
+  (simulated activity, settings, versions), which `create_benchmark_json.py` copies into the benchmark JSON.
 
 `pytest` fails if `docs/7_validation_opengate.md` is not up to date.
 
@@ -73,16 +74,47 @@ All commands run in `p142/data/`.
    Lu-177 10 MBq, I-131 5 MBq, about 35 min with 12 jobs):
    ```bash
    ../run_references.zsh 12        # outputs in new/output_<radionuclide>_vrt/, then moved to output_<radionuclide>_vrt/
-   opengate_dose_rate ../p142_dose_rate_ac225.json        # Ac-225: analog mode, 0.1 MBq
+   python ../create_campaigns.py --radionuclide Ac225 --activity 1e7 --run -j 12 -o new/output_ac225_vrt
    ```
+   Ac-225 (`"mode": "analog"`): the Ac-225 ion and its decay chain, with the Geant4 radioactive decay
+   data (the `database` setting is not used), one campaign; the reference has 10 MBq (50 jobs on
+   CC-IN2P3, about 4 min each). Same materials and densities as the others. Its dose depends on the
+   Geant4 version (11.4.3, in `reference.json`).
    `run_references.zsh` calls `create_campaigns.py`, which builds the campaigns from the configurations
-   and writes `reference.json` (simulated activity, opengate version) next to the output.
+   and writes `reference.json` (simulated activity, opengate, Geant4 and radionuclide-data versions,
+   decay data, density table) next to the output. On a cluster, build the campaigns only, run them with
+   `opengate_jobs` and a scheduler backend, then assemble the output folder:
+   ```bash
+   python ../create_campaigns.py --radionuclide Y90 --activity 30e6
+   opengate_jobs split campaigns/y90/e -j 25
+   opengate_jobs run campaigns/y90/e --backend-options slurm.json
+   opengate_jobs merge campaigns/y90/e                    # same for campaigns/y90/gamma_tle
+   python ../create_campaigns.py --radionuclide Y90 --assemble -o new/output_y90_vrt
+   ```
+   The current references were run this way (OpenGATE 10.1.2, commit 944dd0aea, Geant4 11.4.3).
+
+   Decay data: ICRP 107, as radot (`"database": "icrp107"`, radionuclide-data 0.1.1), electron and photon
+   lines from 1 keV (`"min_line_energy_keV"`). The VRT sources contain the β spectra, the conversion and
+   Auger electrons, and the γ and X-ray lines. They need OpenGATE with the decay data fix (OpenGATE PRs
+   #1298, #1299, #1305): before it, the β spectra were sampled with about 5 % too many β, each about 5 %
+   too energetic, without conversion and Auger electrons or X-rays. The previous references (Zenodo
+   v1.2) differ from the current ones by +7 % (Y-90), −4 % (Lu-177) and +1 % (I-131) on the liver
+   self-dose, decay data and densities together. `create_campaigns.py` refuses an older
+   OpenGATE. The VRT sources agree with the analog Geant4 decay within about 1 % (OpenGATE deep dive
+   dd_003, VRT vs analog); the decay data sets are compared in dd_002.
+
+   Materials and densities: the OpenGATE default materials table (Schneider 2000, elemental composition
+   by HU range) with radot's density rule, max(1 + HU/1000, 10⁻³ g/mL) (`stats.ct_density_g_ml`), given
+   as `radot_density_table.txt`, density tolerance 0.005 g/cm³. GATE and radot then use the same voxel
+   mass (organ masses within 0.01 %; stomach −0.16 %, its gas voxels). With the Schneider densities and
+   a 0.2 g/cm³ tolerance, the GATE liver mass was 2 % higher than radot's (−0.7 to +2 % depending on the
+   organ), a convention difference, not a dosimetry one. `create_campaigns.py` refuses another table.
    Bremsstrahlung: needs an opengate with the `bremsstrahlung` option of `opengate_dose_rate`
    (OpenGATE PR #1223, on by default): 2 mm photon cut in the electron run (electrons still 1 m) and a
    TLE dose actor (electrons analog, bremsstrahlung photons with TLE). Before it, the electron run had a
    1 m cut for all particles, so no bremsstrahlung photon was created and its energy stayed in the liver;
    for Y-90 (no γ line) the cross-doses were 10 to 140 times too low. `create_campaigns.py` refuses an
-   opengate without the option. The Ac-225 analog run already has a 2 mm cut. It is included in all
+   opengate without the option. The Ac-225 analog run has the same 2 mm cut. It is included in all
    references, but only needed for pure β emitters: less than 1 % of the Lu-177 cross-doses and about
    0.1 % for I-131 (γ lines dominate).
 5. Mean dose rate and uncertainty in the liver (self-dose) and in the organs of `CROSS_TARGETS` in
@@ -99,31 +131,32 @@ All commands run in `p142/data/`.
    the mean chord 4V/S of the organ, since a photon deposits along its path). The electron run also
    contains the bremsstrahlung photons: in organs beyond the electron reach (more than 10 mm from the
    liver), its dose is bremsstrahlung only and the photon model is used for it too. This estimate was
-   checked with the batch method: the Lu-177 simulation is repeated 20 times with different random
-   seeds, each at 1 MBq, and the relative standard deviation of the 20 organ means is the
+   checked with the batch method: the Lu-177 simulation is repeated 40 times with different random
+   seeds, each at 1 MBq, and the relative standard deviation of the 40 organ means is the
    uncertainty of one simulation (about 1 min per batch on 8 threads):
    ```bash
    python ../../batch_uncertainty.py --run   # batches in batches/run_NN/, result in p142_lu177_batch_uncertainty.json
    ```
-   | Lu-177 (20 batches) | Measured | Estimated |
-   |-----------|-----------------|-----------|
-   | Liver     | 0.13 % ± 0.02 | 0.13 % |
-   | Kidney_R  | 1.06 % ± 0.17 | 0.94 % |
-   | Kidney_L  | 3.06 % ± 0.50 | 2.52 % |
-   | Spleen    | 2.45 % ± 0.40 | 2.07 % |
-   | Pancreas  | 1.82 % ± 0.30 | 1.31 % |
-   | Adrenal_R | 2.83 % ± 0.46 | 2.99 % |
-   | Adrenal_L | 4.60 % ± 0.75 | 4.11 % |
-   | Stomach   | 0.90 % ± 0.15 | 1.15 % |
-   | Heart     | 0.97 % ± 0.16 | 0.67 % |
+   | Lu-177 (40 batches) | Measured | Estimated | Estimated / measured | Batch mean vs reference |
+   |-----------|-----------------|-----------|---|---|
+   | Liver     | 0.11 % ± 0.01 | 0.12 % | 1.06 | −0.09 % |
+   | Kidney_R  | 1.40 % ± 0.16 | 0.87 % | 0.62 | −0.19 % |
+   | Kidney_L  | 3.44 % ± 0.39 | 2.41 % | 0.70 | −0.53 % |
+   | Spleen    | 2.40 % ± 0.27 | 1.97 % | 0.82 | +0.74 % |
+   | Pancreas  | 1.34 % ± 0.15 | 1.21 % | 0.90 | −0.40 % |
+   | Adrenal_R | 3.34 % ± 0.38 | 3.05 % | 0.91 | +1.82 % |
+   | Adrenal_L | 4.14 % ± 0.47 | 3.81 % | 0.92 | +1.70 % |
+   | Stomach   | 1.01 % ± 0.11 | 1.03 % | 1.02 | +0.28 % |
+   | Heart     | 0.80 % ± 0.09 | 0.62 % | 0.77 | −0.04 % |
 
-   (These batches predate the bremsstrahlung fix, negligible for Lu-177; the test scales the reference
-   estimate, now at 10 MBq, to 1 MBq.) The estimate is within 2 standard deviations of the measurement for all organs (0.7 to 1.3 times the
-   measured value); `pytest` checks it. The former estimate (cluster of the maximum β range on the merged
-   map) gave 0.20 % for the liver and 0.58 % for the right kidney. The mean of the 20 batches agrees with
-   the reference simulation within 0.7 % per MBq.
+   (The test scales the reference estimate, at 10 MBq, to 1 MBq.) For the liver (electrons) the estimate
+   agrees with the measurement; `pytest` checks it within 2 standard deviations. For the cross-dose
+   organs (photons) the model underestimates the uncertainty, by up to about 40 % in the kidneys, in every
+   set of batches so far; `pytest` checks that the ratio estimate / measured is within
+   `benchmarks.PHOTON_UNCERTAINTY_RATIO_RANGE` (0.5 to 1.2). The mean of the 40 batches agrees with the
+   reference simulation within 2 % per MBq.
 
-   Y-90 (bremsstrahlung only outside the liver), 10 electron runs of 1 MBq with the bremsstrahlung of
+   Y-90 (bremsstrahlung only outside the liver; earlier references, before the decay data fix), 10 electron runs of 1 MBq with the bremsstrahlung of
    `create_campaigns.py` (run by hand, not with `batch_uncertainty.py`): the estimate is 1.1 times the
    measured uncertainty for the right kidney and 1.0 for the spleen, 0.65 for the pancreas and the left
    kidney, and too high (1.4 to 2.2) for the liver and the organs touching it, with a ±24 % precision
@@ -136,16 +169,19 @@ All commands run in `p142/data/`.
 
 The images and OpenGATE outputs are not in git. They are published on Zenodo (CC-BY-4.0):
 [doi:10.5281/zenodo.23696023](https://doi.org/10.5281/zenodo.23696023) (all versions). The download uses
-version 1.2, [10.5281/zenodo.23809698](https://doi.org/10.5281/zenodo.23809698): the Lu-177, Y-90 and I-131
-references with bremsstrahlung (step 4). Earlier versions do not match the benchmark JSONs: 1.1
-([10.5281/zenodo.23702111](https://doi.org/10.5281/zenodo.23702111)) lacks the bremsstrahlung (Y-90
-cross-doses 10 to 140 times too low), 1.0 ([10.5281/zenodo.23696024](https://doi.org/10.5281/zenodo.23696024))
-also lacks the electron and photon images. A folder with an earlier version is downloaded again (no
-`reference.json` in the VRT outputs).
+version 1.4, [10.5281/zenodo.24973372](https://doi.org/10.5281/zenodo.24973372): the Lu-177, Y-90 and I-131
+references with the decay data fix and radot's densities, and Ac-225 with radot's densities (step 4).
+Earlier versions do not match the benchmark JSONs: 1.3 ([10.5281/zenodo.24968925](https://doi.org/10.5281/zenodo.24968925))
+has the old Ac-225 simulation (Schneider densities, liver dose 2.7 % lower), 1.2 ([10.5281/zenodo.23809698](https://doi.org/10.5281/zenodo.23809698)) has the old
+β spectra and the Schneider densities, 1.1 ([10.5281/zenodo.23702111](https://doi.org/10.5281/zenodo.23702111))
+also lacks the bremsstrahlung (Y-90 cross-doses 10 to 140 times too low), 1.0
+([10.5281/zenodo.23696024](https://doi.org/10.5281/zenodo.23696024)) also lacks the electron and photon
+images. A folder with an earlier version is downloaded again (a `reference.json` without the density
+table, or none for Ac-225).
 
-The zip contains the cropped trunk CT (4 mm), the liver and organ label images, the material tables and,
-for each radionuclide, the OpenGATE dose rate, its uncertainty and the simulation statistics; for the
-VRT simulations (Lu-177, Y-90, I-131), also the electron (`e/`) and photon (`gamma_tle/`) parts, used to
-estimate the uncertainty of the organ means (step 6), and `reference.json` (simulated activity, opengate
-version).
+The zip contains the cropped trunk CT (4 mm), the liver and organ label images, `radot_density_table.txt` and,
+for each radionuclide, the OpenGATE dose rate, its uncertainty, the simulation statistics and
+`reference.json` (simulated activity, settings, opengate and Geant4 versions); for the VRT simulations
+(Lu-177, Y-90, I-131), also the electron (`e/`) and photon (`gamma_tle/`) parts, used to estimate the
+uncertainty of the organ means (step 6).
 Unzip the content of its top folder into `p142/data/`. The full-body CT and the acquisition metadata are not published.

@@ -70,7 +70,9 @@ def render(rows):
         f"Liver volume {float(bench['roi_volume_ml']):.0f} mL, mass {float(bench['roi_mass_g']):.0f} g "
         f"(from CT density).",
         "- **Activity**: uniform in the liver, 1 MBq at t = 0.",
-        "- **OpenGATE**: mean dose rate in the organ at t = 0, integrated with a mono-exponential "
+        "- **OpenGATE**: `opengate_dose_rate` (VRT: electron and photon runs, bremsstrahlung included), ICRP 107 decay data "
+        "as radot (lines ≥ 1 keV), the voxel densities of radot (1 + HU/1000, `p142/radot_density_table.txt`): GATE and "
+        "radot use the same organ mass. Mean dose rate in the organ at t = 0 (mass-weighted), integrated with a mono-exponential "
         "clearance of effective half-life T<sub>eff</sub>: "
         "D = Ḋ(0) · T<sub>eff</sub> / ln 2.",
         "- **radot**: same activity, same organ mass and the same T<sub>eff</sub>. "
@@ -83,7 +85,9 @@ def render(rows):
         f"{100 * organs['Liver']['estimated_uncertainty_fraction']:.2f} % estimated, right kidney "
         f"{100 * organs['Kidney_R']['measured_uncertainty_fraction']:.2f} % vs "
         f"{100 * organs['Kidney_R']['estimated_uncertainty_fraction']:.2f} %; "
-        f"for the {len(organs)} organs, the estimate is {min(ratios):.1f} to {max(ratios):.1f} times the measured value.",
+        f"for the {len(organs)} organs, the estimate is {min(ratios):.2f} to {max(ratios):.2f} times the measured value. "
+        "The photon model underestimates the uncertainty of the cross-doses (by up to about 40 % in the kidneys); "
+        "the test asserts the ratio, not the 2σ agreement, for those organs.",
         "- **Difference**: (radot − GATE) / GATE.",
         "- **Expected**: acceptance range for |difference| asserted in `validation/opengate/test_opengate.py`.",
         "",
@@ -185,11 +189,12 @@ def render(rows):
         "with `opengate_jobs` in parallel jobs, with more activity (Y-90 30 MBq, Lu-177 10 MBq, I-131 "
         "5 MBq; results per MBq), and with the bremsstrahlung of the electron run (`bremsstrahlung` "
         "option of `opengate_dose_rate`; `p142/run_references.zsh`, `p142/create_campaigns.py`). "
-        "Ac-225 is simulated in analog mode with `opengate_dose_rate`.",
+        "Ac-225 is simulated in analog mode (the ion and its decay chain, Geant4 decay data), 10 MBq "
+        "in parallel jobs.",
         "",
         "```bash",
         "p142/run_references.zsh 12                    # Lu-177, Y-90, I-131 (12 parallel jobs)",
-        "opengate_dose_rate p142_dose_rate_ac225.json  # Ac-225",
+        "python p142/create_campaigns.py --radionuclide Ac225 --activity 1e7 --run  # Ac-225",
         "```",
         "",
         "`p142_dose_rate_lu177.json`:",
