@@ -193,7 +193,14 @@ def has_data(data_dir: Path = DATA_DIR, bench_dir: Path = BENCH_DIR) -> bool:
                 folders += [out / "e", out / "gamma_tle"]
                 files.append(out / "reference.json")
         files += [d / name for d in folders for name in ("output_dose.mhd", "output_dose_uncertainty.mhd")]
-    return all(f.exists() for f in files)
+    if not all(f.exists() for f in files):
+        return False
+    # since version 1.3 (decay data fix, radot's densities): the density table in reference.json
+    for isotope in BENCHMARK_FILES:
+        reference = gate_output_dir(isotope, data_dir, bench_dir) / "reference.json"
+        if reference.exists() and "table_density" not in json.loads(reference.read_text()):
+            return False
+    return True
 
 
 def download_data(data_dir: Path = DATA_DIR, force: bool = False) -> Path:
