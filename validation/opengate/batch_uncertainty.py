@@ -21,12 +21,16 @@ from pathlib import Path
 import numpy as np
 import SimpleITK as sitk
 
+from radot.stats import ct_density_g_ml
+
 from benchmarks import (
     BENCH_DIR,
     CROSS_TARGETS,
+    CT_FILE,
     DATA_DIR,
     cross_dose,
     download_data,
+    gate_mean_dose_rate,
     gate_output_dir,
     gate_roi_uncertainty,
     is_distant,
@@ -77,12 +81,14 @@ def analyse(isotope: str) -> dict:
     # The source organ (self-dose), then the cross-dose targets
     organs = [(bench["roi_name"], "", bench["opengate"])]
     organs += [(t, t, cross_dose(bench, t)["opengate"]) for t in CROSS_TARGETS]
+    # organ mean dose rate: mass-weighted, as the reference (benchmarks.gate_mean_dose_rate)
+    density = ct_density_g_ml(sitk.GetArrayFromImage(sitk.ReadImage(str(DATA_DIR / CT_FILE))))
     for organ, target, ref in organs:
         mask = organ_mask(DATA_DIR, target)
         rates, estimates = [], []
         for out in outputs:
-            dose = sitk.ReadImage(str(out / "output_dose.mhd"))
-            rates.append(float(sitk.GetArrayViewFromImage(dose)[mask].mean()))
+            dose = sitk.GetArrayViewFromImage(sitk.ReadImage(str(out / "output_dose.mhd")))
+            rates.append(gate_mean_dose_rate(dose, density, mask))
             estimates.append(gate_roi_uncertainty(out, mask, isotope, is_distant(bench, target)))
         rates = np.array(rates)
         measured = float(rates.std(ddof=1) / rates.mean())
