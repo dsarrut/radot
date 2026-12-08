@@ -1,8 +1,9 @@
 """
 SNMMI 177Lu Dosimetry Challenge: radot vs the participants' results.
 
-test_challenge_stats runs everywhere (CI). The T5 test needs the Deep Blue data
-(downloaded by hand, then prepare_data.py) and is skipped otherwise.
+test_challenge_stats and the page test run everywhere (CI). The T5, T4 and STP tests need the Deep Blue
+data (downloaded by hand, then prepare_data.py; the GATE tests also need run_gate.py) and are skipped
+otherwise.
 """
 
 import subprocess
@@ -95,8 +96,10 @@ def test_t4_reproduces_the_stored_results(t4_results):
                 if "failed" not in a:
                     assert a["tia_mbq_h"] == pytest.approx(b["tia_mbq_h"], rel=1e-6), (name, voi, label)
                     assert (a["ldm_fit_after"] is None) == (b["ldm_fit_after"] is None), (name, voi, label)
-                    if a["ldm_fit_after"] is not None:
-                        assert a["ldm_fit_after"] == pytest.approx(b["ldm_fit_after"], rel=1e-5), (name, voi, label)
+                    for k in ("ldm_fit_after", "gate_fit_after"):
+                        assert (a.get(k) is None) == (b.get(k) is None), (name, voi, label, k)
+                        if a.get(k) is not None:
+                            assert a[k] == pytest.approx(b[k], rel=1e-5), (name, voi, label, k)
 
 
 def test_t4_f4a_with_the_participants(t4_results):
@@ -115,6 +118,72 @@ def test_t4_f4a_with_the_participants(t4_results):
             # fit after (LDM dose rate per time point with its CT): the same tolerance
             assert abs(r["ldm_fit_after_diff_pct"]) < T4_TOLERANCE_PCT, (name, voi, r["ldm_fit_after_diff_pct"])
     assert inside >= 10 and total == 14
+
+
+# GATE / S-value (or LDM) for an organ, same time model: the Monte Carlo adds the cross-doses (T5: +3 to +5 %)
+GATE_VS_LOCAL_PCT = (0.0, 8.0)
+
+
+def test_t4_gate_fit_after(t4_results):
+    """Fit after with the GATE map of each time point is a few percent above the LDM fit after. Not for the
+    liver without the lesions: it surrounds the lesions (20-40 Gy), whose cross-dose is larger (A: +10 %)."""
+    from run_gate import has_gate
+
+    if not all(has_gate(n, k) for n in PATIENTS for k in (1, 2, 3, 4)):
+        pytest.skip("no GATE map per scan (run_gate.py --scan k)")
+    lo, hi = GATE_VS_LOCAL_PCT
+    for name, results in t4_results.items():
+        for voi, per in results.items():
+            if voi == "Liver (no lesions)":
+                continue
+            r = per["f4a"]
+            d = 100 * (r["gate_fit_after"] / r["ldm_fit_after"] - 1)
+            assert lo < d < hi, (name, voi, d)
+
+
+@pytest.fixture(scope="module")
+def stp_results():
+    import json
+
+    from cases import has_t4_nifti
+    from run_gate import has_gate
+
+    t4_stored = T5_STORED.parent / "t4_radot.json"
+    if not all(has_t4_nifti(n) and all(has_gate(n, k) for k in (1, 2, 3, 4)) for n in PATIENTS):
+        pytest.skip("SNMMI T4 data or GATE maps per scan not prepared (see validation/snmmi/README.md)")
+    from stp import compare, run_scan
+
+    t4 = json.loads(t4_stored.read_text())
+    return compare({n: {f"scan{k}": run_scan(n, k) for k in (1, 2, 3, 4)} for n in PATIENTS}, t4)
+
+
+def test_stp_reproduces_the_stored_results(stp_results):
+    import json
+
+    stored = json.loads((T5_STORED.parent / "stp_radot.json").read_text())
+    for name, per_scan in stp_results.items():
+        for scan, res in per_scan.items():
+            for voi, r in res.items():
+                for e in ("svalue", "gate"):
+                    b = stored[name][scan][voi][e]
+                    assert (r[e] is None) == (b is None), (name, scan, voi, e)
+                    if b is not None:
+                        assert r[e] == pytest.approx(b, rel=1e-5), (name, scan, voi, e)
+
+
+def test_stp_engines(stp_results):
+    """Same time model (hanscheid2018), two engines: GATE a few percent above the S-value for every organ
+    and scan, with a small statistical uncertainty; near 4 days the STP dose is close to the T4 median."""
+    lo, hi = GATE_VS_LOCAL_PCT
+    for name, per_scan in stp_results.items():
+        for scan, res in per_scan.items():
+            for voi, r in res.items():
+                if r["svalue"] is not None:
+                    assert lo < 100 * (r["gate"] / r["svalue"] - 1) < hi, (name, scan, voi)
+                if r.get("gate_unc_pct") is not None:
+                    assert r["gate_unc_pct"] < 2.0, (name, scan, voi)
+                if scan == "scan3" and voi != "Liver (no lesions)":
+                    assert abs(r["gate_diff_pct"]) < T4_TOLERANCE_PCT + 1, (name, voi, r["gate_diff_pct"])
 
 
 def test_validation_page_is_up_to_date():

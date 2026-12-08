@@ -153,42 +153,77 @@ TIA vs the challenge map (%):
 | B | Lesion3 | +7 | +9 | +32 | +13 |
 | B | Lesion4 | -3 | +3 | +22 | +4 |
 
-Fit after (LDM dose rate at each time point, then integrated), absorbed doses (Gy) and difference with the participants' T4 median; mass spread: (max − min) / mean of the VOI mass over the 4 time points (masks and CT of each scan):
+Fit after (LDM dose rate at each time point, then integrated), absorbed doses (Gy) and difference with the participants' T4 median; last method column: `f4a` with the GATE dose rate of each time point instead of the LDM one (`radot dose -m ldm --dose-rate --dose-rate-map`, GATE run with the SPECT and CT of that time point); mass spread: (max − min) / mean of the VOI mass over the 4 time points (masks and CT of each scan):
 
-| Patient | VOI | f2 | f4a | trapezoid ramp/phys | trapezoid extrap/fit2 | Participants: median [Q1–Q3] (Gy) | Mass spread |
-|---|---|--:|--:|--:|--:|--:|--:|
-| A | Liver | 2.15 (+2 %) | 2.11 (+1 %) | 2.70 (+29 % ✗) | 1.92 (-8 %) | 2.10 [1.42–2.61] | 11 % |
-| A | Liver (no lesions) | 1.14 (-46 % ✗) | 1.14 (-46 % ✗) | 1.55 (-26 %) | failed | 2.10 [1.42–2.61] | 11 % |
-| A | Spleen | 3.28 (-6 %) | 3.22 (-8 %) | 4.41 (+26 %) | 3.53 (+1 %) | 3.50 [3.14–5.21] | 17 % |
-| A | Kidney_L | 2.57 (-8 % ✗) | 2.55 (-9 % ✗) | 3.65 (+30 %) | 2.77 (-1 %) | 2.80 [2.60–3.70] | 8 % |
-| A | Kidney_R | 2.45 (-8 % ✗) | 2.46 (-8 % ✗) | 3.47 (+30 % ✗) | 2.56 (-4 %) | 2.67 [2.56–3.45] | 8 % |
-| A | Kidneys (total) | 2.51 (-9 % ✗) | 2.50 (-9 % ✗) | 3.56 (+30 % ✗) | 2.67 (-3 %) | 2.75 [2.61–3.27] | — |
-| A | Lesion1 | 22.30 (+6 %) | 19.07 (-9 % ✗) | 22.48 (+7 %) | 17.67 (-16 % ✗) | 21.00 [19.12–25.06] | 3 % |
-| A | Lesion2 | 34.23 (-15 %) | 39.65 (-1 %) | 39.85 (-1 %) | 39.89 (-0 %) | 40.09 [29.95–47.06] | 5 % |
-| B | Liver | 1.58 (-4 %) | 1.58 (-4 %) | 1.90 (+15 % ✗) | 1.63 (-1 %) | 1.65 [1.58–1.87] | 12 % |
-| B | Liver (no lesions) | 1.45 (-12 % ✗) | 1.45 (-12 % ✗) | 1.74 (+6 %) | 1.51 (-8 % ✗) | 1.65 [1.58–1.87] | 10 % |
-| B | Kidney_L | 3.41 (-5 %) | 3.75 (+4 %) | 4.38 (+22 % ✗) | 3.83 (+6 %) | 3.60 [3.35–4.26] | 17 % |
-| B | Kidney_R | 4.56 (-10 %) | 5.27 (+3 %) | 6.11 (+20 % ✗) | 5.30 (+4 %) | 5.09 [4.49–5.59] | 23 % |
-| B | Kidneys (total) | 4.17 (-9 %) | 4.75 (+3 %) | 5.52 (+20 % ✗) | 4.80 (+4 %) | 4.60 [3.78–4.98] | — |
-| B | Lesion1 | 3.22 (-1 %) | 3.33 (+2 %) | 4.00 (+22 % ✗) | 3.45 (+5 %) | 3.27 [2.80–3.60] | 4 % |
-| B | Lesion2 | 22.58 (-37 % ✗) | 35.01 (-3 %) | 42.91 (+19 % ✗) | 36.13 (+1 %) | 35.93 [25.13–42.09] | 14 % |
-| B | Lesion3 | 3.02 (-5 %) | 3.08 (-3 %) | 3.70 (+17 % ✗) | 3.20 (+1 %) | 3.17 [2.86–3.44] | 3 % |
-| B | Lesion4 | 3.93 (-5 %) | 4.15 (+0 %) | 4.93 (+19 % ✗) | 4.24 (+2 %) | 4.14 [3.48–4.50] | 3 % |
+| Patient | VOI | f2 | f4a | trapezoid ramp/phys | trapezoid extrap/fit2 | f4a, GATE | Participants: median [Q1–Q3] (Gy) | Mass spread |
+|---|---|--:|--:|--:|--:|--:|--:|--:|
+| A | Liver | 2.15 (+2 %) | 2.11 (+1 %) | 2.70 (+29 % ✗) | 1.92 (-8 %) | 2.25 (+7 %) | 2.10 [1.42–2.61] | 11 % |
+| A | Liver (no lesions) | 1.14 (-46 % ✗) | 1.14 (-46 % ✗) | 1.55 (-26 %) | failed | 1.26 (-40 % ✗) | 2.10 [1.42–2.61] | 11 % |
+| A | Spleen | 3.28 (-6 %) | 3.22 (-8 %) | 4.41 (+26 %) | 3.53 (+1 %) | 3.34 (-4 %) | 3.50 [3.14–5.21] | 17 % |
+| A | Kidney_L | 2.57 (-8 % ✗) | 2.55 (-9 % ✗) | 3.65 (+30 %) | 2.77 (-1 %) | 2.66 (-5 %) | 2.80 [2.60–3.70] | 8 % |
+| A | Kidney_R | 2.45 (-8 % ✗) | 2.46 (-8 % ✗) | 3.47 (+30 % ✗) | 2.56 (-4 %) | 2.57 (-4 %) | 2.67 [2.56–3.45] | 8 % |
+| A | Kidneys (total) | 2.51 (-9 % ✗) | 2.50 (-9 % ✗) | 3.56 (+30 % ✗) | 2.67 (-3 %) | 2.61 (-5 %) | 2.75 [2.61–3.27] | — |
+| A | Lesion1 | 22.30 (+6 %) | 19.07 (-9 % ✗) | 22.48 (+7 %) | 17.67 (-16 % ✗) | 19.62 (-7 %) | 21.00 [19.12–25.06] | 3 % |
+| A | Lesion2 | 34.23 (-15 %) | 39.65 (-1 %) | 39.85 (-1 %) | 39.89 (-0 %) | 40.17 (+0 %) | 40.09 [29.95–47.06] | 5 % |
+| B | Liver | 1.58 (-4 %) | 1.58 (-4 %) | 1.90 (+15 % ✗) | 1.63 (-1 %) | 1.69 (+3 %) | 1.65 [1.58–1.87] | 12 % |
+| B | Liver (no lesions) | 1.45 (-12 % ✗) | 1.45 (-12 % ✗) | 1.74 (+6 %) | 1.51 (-8 % ✗) | 1.56 (-5 % ✗) | 1.65 [1.58–1.87] | 10 % |
+| B | Kidney_L | 3.41 (-5 %) | 3.75 (+4 %) | 4.38 (+22 % ✗) | 3.83 (+6 %) | 3.90 (+8 %) | 3.60 [3.35–4.26] | 17 % |
+| B | Kidney_R | 4.56 (-10 %) | 5.27 (+3 %) | 6.11 (+20 % ✗) | 5.30 (+4 %) | 5.47 (+7 %) | 5.09 [4.49–5.59] | 23 % |
+| B | Kidneys (total) | 4.17 (-9 %) | 4.75 (+3 %) | 5.52 (+20 % ✗) | 4.80 (+4 %) | 4.94 (+7 %) | 4.60 [3.78–4.98] | — |
+| B | Lesion1 | 3.22 (-1 %) | 3.33 (+2 %) | 4.00 (+22 % ✗) | 3.45 (+5 %) | 3.48 (+6 %) | 3.27 [2.80–3.60] | 4 % |
+| B | Lesion2 | 22.58 (-37 % ✗) | 35.01 (-3 %) | 42.91 (+19 % ✗) | 36.13 (+1 %) | 35.52 (-1 %) | 35.93 [25.13–42.09] | 14 % |
+| B | Lesion3 | 3.02 (-5 %) | 3.08 (-3 %) | 3.70 (+17 % ✗) | 3.20 (+1 %) | 3.24 (+2 %) | 3.17 [2.86–3.44] | 3 % |
+| B | Lesion4 | 3.93 (-5 %) | 4.15 (+0 %) | 4.93 (+19 % ✗) | 4.24 (+2 %) | 4.28 (+3 %) | 4.14 [3.48–4.50] | 3 % |
 
 Findings:
 
 - Inside the participants' interquartile range (VOIs without the liver of A): `f2` 8 / 14, `f4a` 11 / 14, `trapezoid ramp/phys` 6 / 14, `trapezoid extrap/fit2` 10 / 14; fit after: `f2` 10 / 14, `f4a` 10 / 14, `trapezoid ramp/phys` 4 / 14, `trapezoid extrap/fit2` 13 / 14.
 - Fit after vs fit first (both LDM; fit first: `ldm*`), over the same VOIs: `f2` -9 to +10 %; `f4a` -10 to +16 %; `trapezoid ramp/phys` -10 to +14 %; `trapezoid extrap/fit2` -10 to +14 %. The engine is linear in activity: the difference comes from the geometry of each time point. The organ masses change by 8 to 23 % between scans (each VOI is drawn again on each scan), and the fit after carries this change into the dose-rate curve. A tail fitted on two close points (`extrap/fit2`, patient A: 21 h between the last two scans) amplifies it: for the liver of A, +11 % of mass between scans 3 and 4 gives -30 % of dose (fit after vs fit first). The geometry of each time point is more exact only when the VOIs are consistent between scans.
+- Fit after with GATE vs with LDM (`f4a`), over the same VOIs: +1.3 to +7.0 %: the cross-doses from the neighbouring activity, as in T5.
 - `f4a` (uptake then washout) is the closest to the participants for the lesions and the kidneys of B; `f2` (no uptake) underestimates the VOIs whose uptake is still visible at the first scan.
 - `trapezoid ramp/phys` overestimates every VOI: the physical-decay tail ignores the biological clearance after the last scan (as on the [synthetic curves](9_validation_time_integration.md)); a fitted tail (`extrap/fit2`) removes most of it.
 - The challenge TIA map and the participants differ: for some lesions the map TIA is far from radot while the radot dose is at the participants' median. The map is one time integration among others, not a reference.
 - Refused (radot does not extrapolate silently): A Liver (no lesions) (trapezoid extrap/fit2): ROI 'Liver': Tail fit on the last 2 points slower than the physical decay (Teff 222.3 h > T_phys 159.5 h): use tail 'phys'.
+
+## Single time point at each scan, S-value and Monte Carlo
+
+One SPECT/CT only, `radot dose -m hanscheid2018` (D = Ḋ(t) · 2t / ln 2, Hänscheid 2018: meant for a late time point) on each of the 4 scans with the VOIs and CT of that scan, with two dose-rate engines: `svalue` (VOI activity × OpenDose self S-value, organs only) and `gate` (OpenGATE map with that SPECT as source, `--dose-rate-map`; every VOI, cross-doses included). The same time model with two engines: their difference is the engine; the difference with T4 is the time model (one point instead of four). Compared with the participants' T4 median (no STP task in the challenge).
+
+Scan times after injection: A: scan 1 4 h, scan 2 28 h, scan 3 103 h, scan 4 124 h; B: scan 1 4 h, scan 2 33 h, scan 3 100 h, scan 4 193 h.
+
+Difference (%) with the participants' T4 median, `svalue` / `gate` (✗: outside [Q1–Q3]):
+
+| Patient | VOI | Scan 1 | Scan 2 | Scan 3 | Scan 4 | T4 median (Gy) |
+|---|---|--:|--:|--:|--:|--:|
+| A | Liver | -92 ✗ / -92 ✗ | -49 ✗ / -47 ✗ | +12 / +15 | +9 / +12 | 2.10 |
+| A | Liver (no lesions) | -94 ✗ / -94 ✗ | -69 ✗ / -67 ✗ | -40 ✗ / -37 ✗ | -40 ✗ / -36 ✗ | 2.10 |
+| A | Spleen | -92 ✗ / -92 ✗ | -47 ✗ / -45 ✗ | -2 / +1 | +1 / +4 | 3.50 |
+| A | Kidney_L | -86 ✗ / -86 ✗ | -26 ✗ / -24 ✗ | -12 ✗ / -9 ✗ | -19 ✗ / -17 ✗ | 2.80 |
+| A | Kidney_R | -87 ✗ / -87 ✗ | -24 ✗ / -22 ✗ | -9 ✗ / -5 ✗ | -21 ✗ / -18 ✗ | 2.67 |
+| A | Kidneys (total) | -87 ✗ / -86 ✗ | -26 ✗ / -23 ✗ | -11 ✗ / -8 ✗ | -20 ✗ / -18 ✗ | 2.75 |
+| A | Lesion1 | — / -95 ✗ | — / -61 ✗ | — / -7 | — / -4 | 21.00 |
+| A | Lesion2 | — / -97 ✗ | — / -71 ✗ | — / -13 | — / -5 | 40.09 |
+| B | Liver | -92 ✗ / -91 ✗ | -36 ✗ / -34 ✗ | +4 / +7 | -10 ✗ / -7 ✗ | 1.65 |
+| B | Liver (no lesions) | -92 ✗ / -91 ✗ | -42 ✗ / -40 ✗ | -8 ✗ / -4 ✗ | -17 ✗ / -14 ✗ | 1.65 |
+| B | Kidney_L | -90 ✗ / -90 ✗ | -9 ✗ / -6 | +9 / +12 | -37 ✗ / -35 ✗ | 3.60 |
+| B | Kidney_R | -92 ✗ / -91 ✗ | -10 / -7 | +11 ✗ / +15 ✗ | -37 ✗ / -35 ✗ | 5.09 |
+| B | Kidneys (total) | -91 ✗ / -91 ✗ | -9 / -7 | +9 ✗ / +12 ✗ | -37 ✗ / -35 ✗ | 4.60 |
+| B | Lesion1 | — / -93 ✗ | — / -24 ✗ | — / +8 | — / -5 | 3.27 |
+| B | Lesion2 | — / -98 ✗ | — / -29 | — / +12 | — / +3 | 35.93 |
+| B | Lesion3 | — / -90 ✗ | — / -22 ✗ | — / +5 | — / -22 ✗ | 3.17 |
+| B | Lesion4 | — / -91 ✗ | — / -19 ✗ | — / +10 ✗ | — / -25 ✗ | 4.14 |
+
+Findings:
+
+- **Engine** (same time model): `gate` / `svalue` +2.5 to +5.4 % over the organs and the 4 scans, as in T5: the Monte Carlo adds the cross-doses from the neighbouring activity. GATE statistical uncertainty of the VOI mean below 1.2 % (1e7 Bq simulated).
+- **Time point** (same engine): it dominates. Early scans miss most of the dose: -98 to -86 % at 4 h, -71 to -6 % at 1 day. Near 4 days (scan 3, 100 h) the STP dose is -13 to +15 % from the T4 median. At 8 days (B, scan 4) -35 to +3 %. For a mono-exponential clearance, the STP dose over the true one is (2 / ln 2) · x · e^(−x) with x = ln 2 · t / Teff: at most +6 % (t ≈ 1.44 Teff), and lower on both sides, before the uptake is over and when the image is late for the organ's Teff.
 
 ## What this validates
 
 - The **dose step** on real images: TIA image as input, VOI masses from the CT, OpenDose S-values with mass scaling, local deposition, and an external Monte Carlo dose-rate map (`--dose-rate-map`).
 - Agreement with the community: radot falls in the narrow spread of the T5 participants (QCD 3–7 % for these targets).
 - The **time integration** on real serial SPECT/CT (T4): `radot integrate` per VOI, fit first (TIA, then `radot dose` on the table) and fit after (LDM dose rate at each time point with its CT, then integrated).
+- The **single time point** with two engines on real SPECT/CT: S-value and an OpenGATE map per scan (`--dose-rate-map`), at each of the 4 time points.
 
 ## What this does not validate
 
@@ -206,7 +241,9 @@ The images and VOIs are from the University of Michigan [Deep Blue collection](h
 python validation/snmmi/prepare_data.py    # extract the zips and convert to NIfTI
 python validation/snmmi/run_gate.py        # optional: OpenGATE dose-rate maps (needs opengate)
 python validation/snmmi/t5.py              # T5 doses, writes results/t5_radot.json
+python validation/snmmi/run_gate.py patient_4 --scan 1   # optional: GATE map per scan (k = 1..4)
 python validation/snmmi/t4.py              # T4 integrate + doses, writes results/t4_radot.json
+python validation/snmmi/stp.py             # single time point per scan, writes results/stp_radot.json
 pytest validation/snmmi                    # tests (T4, T5 skipped without the data)
 python validation/snmmi/report.py          # regenerate this page
 ```

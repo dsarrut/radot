@@ -118,6 +118,12 @@ def dose_rate_path(patient: str, scan: int) -> Path:
     return nifti_dir(patient) / f"dose_rate_ldm_scan{scan}.nii.gz"
 
 
+def gate_dose_rate_path(patient: str, scan: int) -> Path:
+    """GATE dose-rate image of time point k (map of run_gate.py --scan k scaled to the SPECT total; t4.py,
+    fit after; voxel-level output, never committed)."""
+    return nifti_dir(patient) / f"dose_rate_gate_scan{scan}.nii.gz"
+
+
 def has_t4_nifti(patient: str) -> bool:
     """The 4 SPECT, the 4 CT and the masks of every time point (prepare_data.py)."""
     p = PATIENTS[patient]
