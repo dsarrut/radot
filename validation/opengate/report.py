@@ -189,11 +189,12 @@ def render(rows):
         "with `opengate_jobs` in parallel jobs, with more activity (Y-90 30 MBq, Lu-177 10 MBq, I-131 "
         "5 MBq; results per MBq), and with the bremsstrahlung of the electron run (`bremsstrahlung` "
         "option of `opengate_dose_rate`; `p142/run_references.zsh`, `p142/create_campaigns.py`). "
-        "Ac-225 is simulated in analog mode with `opengate_dose_rate`.",
+        "Ac-225 is simulated in analog mode (the ion and its decay chain, Geant4 decay data), 10 MBq "
+        "in parallel jobs.",
         "",
         "```bash",
         "p142/run_references.zsh 12                    # Lu-177, Y-90, I-131 (12 parallel jobs)",
-        "opengate_dose_rate p142_dose_rate_ac225.json  # Ac-225",
+        "python p142/create_campaigns.py --radionuclide Ac225 --activity 1e7 --run  # Ac-225",
         "```",
         "",
         "`p142_dose_rate_lu177.json`:",
