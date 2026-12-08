@@ -54,10 +54,10 @@ BENCH_DIR = Path(__file__).resolve().parent / "p142"
 DATA_DIR = BENCH_DIR / "data"
 SIM_DIR = DATA_DIR / "simulated"
 
-# Images and OpenGATE outputs, Zenodo doi:10.5281/zenodo.23696023 (version 1.2, doi:10.5281/zenodo.23809698)
-DATA_URL = "https://zenodo.org/records/23809698/files/radot_opengate_p142_v1.2.zip?download=1"
-DATA_SHA256 = "9408522b321147c7aa4a8cd246b50caab4379a2d4f35184fd6bba7d7860ede59"
-DATA_TOP_FOLDER = "radot_opengate_p142_v1.2"
+# Images and OpenGATE outputs, Zenodo doi:10.5281/zenodo.23696023 (version 1.3, doi:10.5281/zenodo.24968925)
+DATA_URL = "https://zenodo.org/records/24968925/files/radot_opengate_p142_v1.3.zip?download=1"
+DATA_SHA256 = "9731dd4f0f9998c6c1bdd35243d26f35041b886baea18b913d5f2dd9659df581"
+DATA_TOP_FOLDER = "radot_opengate_p142_v1.3"
 CT_FILE = "ct_4mm_cropped.nii.gz"
 LIVER_FILE = "liver_4mm_cropped.nii.gz"
 LABELS_FILE = "labels_all_4mm_cropped.nii.gz"
