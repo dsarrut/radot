@@ -1,0 +1,1211 @@
+{
+ "hanscheid2017": {
+  "logs": [
+   "WARNING: Teff default for 4 ROI(s), physical half-life (no biological clearance) = 159.5 h: Liver, Left kidney, Spleen, Lesion_1"
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 255.11166775892428,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "mean_dose_gy": 958.1574972552914,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "mean_dose_gy": 111.04871397984395,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 160.29158240003122,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "hanscheid2017_teff": {
+  "logs": [
+   "WARNING: Teff default for 3 ROI(s), physical half-life (no biological clearance) = 159.5 h: Left kidney, Spleen, Lesion_1; given for Liver"
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 255.11166775892428,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "mean_dose_gy": 958.1574972552914,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "mean_dose_gy": 55.67969376302743,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 70.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 160.29158240003122,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "hanscheid2018": {
+  "logs": [
+   "INFO: OpenDose phantom: male (patient sex from the sidecar)",
+   "INFO: Teff default for 3 ROI(s), 2 x time from injection (Hanscheid 2018) = 48 h: Liver, Left kidney, Spleen",
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 66.46956120866061,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 3.84
+   },
+   "Liver": {
+    "mean_dose_gy": 29.948996044981676,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 41.65147457979393,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "hanscheid2018_bqml_admin_female": {
+  "logs": [
+   "INFO: Converting image units on-the-fly from bqml to bq for dose computation...",
+   "INFO: Image decay-corrected to the injection time (admin): activity at the acquisition (24 h) = values x 0.900973",
+   "INFO: OpenDose phantom: female (patient sex from the sidecar)",
+   "INFO: Teff default for 2 ROI(s), 2 x time from injection (Hanscheid 2018) = 48 h: Liver, Left kidney",
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match.",
+   "WARNING: Skipping dosimetry for ROI 'Spleen': RADOT Database: Source organ 'Spleen' (resolved as 'Spleen') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 59.90706000731096,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 3.84
+   },
+   "Liver": {
+    "mean_dose_gy": 26.836506365791394,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 19.52
+   }
+  }
+ },
+ "hanscheid2018_no_ct": {
+  "logs": [
+   "INFO: OpenDose phantom: male (patient sex from the sidecar)",
+   "INFO: Teff default for 3 ROI(s), 2 x time from injection (Hanscheid 2018) = 48 h: Liver, Left kidney, Spleen",
+   "WARNING: No CT: masses computed with water density 1 g/mL (give the CT, --ct, for the CT density).",
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 68.85000236944578,
+    "roi_mass_g": 3.84,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 3.84
+   },
+   "Liver": {
+    "mean_dose_gy": 30.870786865874358,
+    "roi_mass_g": 19.52,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 43.241172526256065,
+    "roi_mass_g": 1.44,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "hanscheid2018_teff_rois": {
+  "logs": [
+   "INFO: OpenDose phantom: male (patient sex from the sidecar)",
+   "INFO: Teff default for 1 ROI(s), 2 x time from injection (Hanscheid 2018) = 48 h: Left kidney; given for Liver"
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 66.46956120866061,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 3.84
+   },
+   "Liver": {
+    "mean_dose_gy": 43.675619379733355,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 70.0,
+    "roi_volume_ml": 19.52
+   }
+  }
+ },
+ "hanscheid2018_total_activity": {
+  "logs": [
+   "INFO: Normalizing total image activity to 7000.0 MBq (scale factor: 38.547004)",
+   "INFO: OpenDose phantom: male (patient sex from the sidecar)",
+   "INFO: Teff default for 3 ROI(s), 2 x time from injection (Hanscheid 2018) = 48 h: Liver, Left kidney, Spleen",
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 2562.2025624880007,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 3.84
+   },
+   "Liver": {
+    "mean_dose_gy": 1154.4442421546503,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 1605.5396093301322,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "jackson2013": {
+  "logs": [
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "activities_mbq": [
+     105.27934625,
+     78.927995375,
+     16.576452609374996
+    ],
+    "fit_params": {
+     "A1": -102.52754570896295,
+     "A2": -30.255990840270524,
+     "A3": 132.78353654923347,
+     "k1": -1.3,
+     "k2": -0.1475853627943356,
+     "k3": -0.01732935706209203
+    },
+    "mean_dose_gy": 126.83199982014682,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 31.980075597460605,
+    "roi_volume_ml": 3.84,
+    "tia_mbq_h": 5848.551503045621,
+    "tia_mbq_s": 21054785.410964236,
+    "times_h": [
+     4.0,
+     24.0,
+     96.0
+    ]
+   },
+   "Liver": {
+    "activities_mbq": [
+     238.4016825625,
+     200.617526375,
+     63.862717749999995
+    ],
+    "fit_params": {
+     "A1": -226.86754497133165,
+     "A2": -66.94885250031916,
+     "A3": 293.8163974716508,
+     "k1": -1.3,
+     "k2": -0.14180913227684072,
+     "k3": -0.011553130424169642
+    },
+    "mean_dose_gy": 78.818295257668,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 43.59932287957009,
+    "roi_volume_ml": 19.52,
+    "tia_mbq_h": 17849.203812967873,
+    "tia_mbq_s": 64257133.72668435,
+    "times_h": [
+     4.0,
+     24.0,
+     96.0
+    ]
+   },
+   "Spleen": {
+    "activities_mbq": [
+     25.2792823125,
+     20.8306188125,
+     6.148101890625
+    ],
+    "fit_params": {
+     "A1": -24.157512946376936,
+     "A2": -7.128907461142227,
+     "A3": 31.286420407519163,
+     "k1": -1.3,
+     "k2": -0.14285935469277036,
+     "k3": -0.012603353575811906
+    },
+    "mean_dose_gy": 102.60336430609485,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 40.89764146833591,
+    "roi_volume_ml": 1.44,
+    "tia_mbq_h": 1779.0377240059452,
+    "tia_mbq_s": 6404535.806421403,
+    "times_h": [
+     4.0,
+     24.0,
+     96.0
+    ]
+   }
+  }
+ },
+ "ldm": {
+  "image": {
+   "max": 986.9010009765625,
+   "min": 0.0,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 47817.92213115096,
+   "unit": "gy",
+   "weighted": 22695.318609617403
+  },
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 242.5289723660197,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "mean_dose_gy": 919.162642318225,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "mean_dose_gy": 105.74228179371065,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 152.04007221895648,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "ldm_admin": {
+  "image": {
+   "max": 889.17138671875,
+   "min": 0.0,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 43082.66920763254,
+   "unit": "gy",
+   "weighted": 20447.87522208359
+  },
+  "logs": [
+   "INFO: Image decay-corrected to the injection time (admin): activity at the acquisition (24 h) = values x 0.900973"
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 218.51211812422076,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "mean_dose_gy": 828.140957744087,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "mean_dose_gy": 95.27096863616565,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 136.98403940354854,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "ldm_cascade_ac225": {
+  "image": {
+   "max": 278210.375,
+   "min": 0.0,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 13480017.069122314,
+   "unit": "gy",
+   "weighted": 6397879.053182468
+  },
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 68369.65182163284,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 240.0,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "mean_dose_gy": 259114.7326015467,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 240.0,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "mean_dose_gy": 29809.06948366678,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 240.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 42860.55681981846,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 240.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "ldm_dose_rate": {
+  "image": {
+   "max": 3.8634390830993652,
+   "min": 0.0,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 187.1936786598526,
+   "unit": "gy/h",
+   "weighted": 88.8457716195866
+  },
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "mean_dose_rate_gyh": 0.9494325250489692,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "mean_dose_rate_gyh": 3.5982625264106467,
+    "roi_mass_g": 0.65696,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "mean_dose_rate_gyh": 0.413951207773494,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_rate_gyh": 0.5951940062626627,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "ldm_hu_threshold": {
+  "image": {
+   "max": 986.9010009765625,
+   "min": 0.0,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 47582.626827806234,
+   "unit": "gy",
+   "weighted": 22561.739505114405
+  },
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 242.5289723660197,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "mean_dose_gy": 919.162642318225,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "mean_dose_gy": 105.36806955936449,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 152.04007221895648,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "ldm_no_ct": {
+  "image": {
+   "max": 1024.0546875,
+   "min": 0.3831254839897156,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 49472.84619304538,
+   "unit": "gy",
+   "weighted": 23412.898087584384
+  },
+  "logs": [
+   "WARNING: No CT: masses computed with water density 1 g/mL (give the CT, --ct, for the CT density)."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 251.21454118887775,
+    "roi_mass_g": 3.8400000000000003,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "mean_dose_gy": 943.5204523396579,
+    "roi_mass_g": 0.64,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "mean_dose_gy": 109.3523166118317,
+    "roi_mass_g": 19.52,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 157.8429349753133,
+    "roi_mass_g": 1.4400000000000002,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "ldm_no_labels": {
+  "image": {
+   "max": 986.9010009765625,
+   "min": 0.0,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 47817.92213115096,
+   "unit": "gy",
+   "weighted": 22695.318609617403
+  },
+  "logs": []
+ },
+ "ldm_tia": {
+  "image": {
+   "max": 309.07513427734375,
+   "min": 0.0,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 14975.494266465306,
+   "unit": "gy",
+   "weighted": 7107.6617044893555
+  },
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 75.95460152438541,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84,
+    "tia_mbq_h": 3540.9236111111113,
+    "tia_mbq_s": 12747325.0
+   },
+   "Lesion_1": {
+    "mean_dose_gy": 287.8610035644992,
+    "roi_mass_g": 0.65696,
+    "roi_volume_ml": 0.64,
+    "tia_mbq_h": 2216.5206944444444,
+    "tia_mbq_s": 7979474.5
+   },
+   "Liver": {
+    "mean_dose_gy": 33.116096534490495,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52,
+    "tia_mbq_h": 7835.168333333333,
+    "tia_mbq_s": 28206606.0
+   },
+   "Spleen": {
+    "mean_dose_gy": 47.615520062438684,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44,
+    "tia_mbq_h": 834.3113194444444,
+    "tia_mbq_s": 3003520.75
+   }
+  }
+ },
+ "madsen2018": {
+  "logs": [
+   "INFO: OpenDose phantom: male (patient sex from the sidecar)",
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 96.57083304768308,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 50.0,
+    "roi_volume_ml": 3.84
+   },
+   "Liver": {
+    "mean_dose_gy": 55.392296317357356,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 70.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "mean_dose_gy": 68.6993150809972,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 60.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "map_absolute": {
+  "logs": [
+   "INFO: Dose-rate map unit not specified: assuming gy/s (OpenGATE output).",
+   "INFO: No dose-rate map activity: the map is used as the absolute dose rate.",
+   "INFO: Teff default for 4 ROI(s), 2 x time from injection (Hanscheid 2018) = 48 h: Liver, Left kidney, Spleen, Lesion_1"
+  ],
+  "results": {
+   "Left kidney": {
+    "dose_engine": "map",
+    "mean_dose_gy": 20.81677945870011,
+    "mean_dose_rate_gys": 8.350168975773244e-05,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "dose_engine": "map",
+    "mean_dose_gy": 54.20094017296613,
+    "mean_dose_rate_gys": 0.00021741451889230177,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "dose_engine": "map",
+    "mean_dose_gy": 14.558402350691578,
+    "mean_dose_rate_gys": 5.839765939143025e-05,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "dose_engine": "map",
+    "mean_dose_gy": 10.12230726751542,
+    "mean_dose_rate_gys": 4.060329133819304e-05,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "map_hanscheid2018": {
+  "logs": [
+   "INFO: Teff default for 4 ROI(s), 2 x time from injection (Hanscheid 2018) = 48 h: Liver, Left kidney, Spleen, Lesion_1"
+  ],
+  "results": {
+   "Left kidney": {
+    "dose_engine": "map",
+    "mean_dose_gy": 378.02538746362455,
+    "mean_dose_rate_gys": 0.0015163612934056265,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "dose_engine": "map",
+    "mean_dose_gy": 984.2699948101239,
+    "mean_dose_rate_gys": 0.00394817113317355,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "dose_engine": "map",
+    "mean_dose_gy": 264.3754621309316,
+    "mean_dose_rate_gys": 0.0010604809385722676,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "dose_engine": "map",
+    "mean_dose_gy": 183.8175369259219,
+    "mean_dose_rate_gys": 0.0007373414783430348,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "map_kinetics": {
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "activity_mbq": 44.261539459228516,
+    "dose_engine": "map",
+    "kinetics_time_h": 24.0,
+    "mean_dose_fit_se_gy": 27.46086108615951,
+    "mean_dose_gy": 549.2172217231902,
+    "mean_dose_rate_gys": 0.0015163612934056265,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84,
+    "tia_mbq_h": 4453.130998658328,
+    "tia_model": "f2",
+    "tia_se_mbq_h": 222.65654993291642
+   },
+   "Lesion_1": {
+    "activity_mbq": 27.70650863647461,
+    "dose_engine": "map",
+    "kinetics_time_h": 24.0,
+    "mean_dose_fit_se_gy": 100.98154565432806,
+    "mean_dose_gy": 2019.630913086561,
+    "mean_dose_rate_gys": 0.00394817113317355,
+    "roi_mass_g": 0.65696,
+    "roi_volume_ml": 0.64,
+    "tia_mbq_h": 3936.908694098294,
+    "tia_model": "f2",
+    "tia_se_mbq_h": 196.8454347049147
+   },
+   "Liver": {
+    "activity_mbq": 97.9395980834961,
+    "dose_engine": "map",
+    "kinetics_time_h": 24.0,
+    "mean_dose_fit_se_gy": 24.448839516975497,
+    "mean_dose_gy": 488.9767903395099,
+    "mean_dose_rate_gys": 0.0010604809385722676,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52,
+    "tia_mbq_h": 12544.148753678895,
+    "tia_model": "f2",
+    "tia_se_mbq_h": 627.2074376839448
+   },
+   "Spleen": {
+    "activity_mbq": 10.428892135620117,
+    "dose_engine": "map",
+    "kinetics_time_h": 24.0,
+    "mean_dose_fit_se_gy": 15.1592933415772,
+    "mean_dose_gy": 303.185866831544,
+    "mean_dose_rate_gys": 0.0007373414783430348,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44,
+    "tia_mbq_h": 1191.176075393374,
+    "tia_model": "f2",
+    "tia_se_mbq_h": 59.55880376966871
+   }
+  }
+ },
+ "map_ldm": {
+  "image": {
+   "max": 3683.1416015625,
+   "min": 4.73307991027832,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 500991.94108104706,
+   "unit": "gy",
+   "weighted": 237091.9889810378
+  },
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "dose_engine": "map",
+    "mean_dose_gy": 1394.4557889205082,
+    "mean_dose_rate_gys": 0.0015163612934056265,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "dose_engine": "map",
+    "mean_dose_gy": 3630.7640641088065,
+    "mean_dose_rate_gys": 0.00394817113317355,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "dose_engine": "map",
+    "mean_dose_gy": 975.2252251906928,
+    "mean_dose_rate_gys": 0.0010604809385722676,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "dose_engine": "map",
+    "mean_dose_gy": 678.0640585842292,
+    "mean_dose_rate_gys": 0.0007373414783430348,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 159.52800000000002,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "map_ldm_dose_rate": {
+  "image": {
+   "max": 0.004005127586424351,
+   "min": 5.146852799953194e-06,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 0.5447894394492323,
+   "unit": "gy/h",
+   "weighted": 0.2578189407612854
+  },
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "dose_engine": "map",
+    "mean_dose_rate_gyh": 0.0015163612934056268,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "dose_engine": "map",
+    "mean_dose_rate_gyh": 0.003948171133173551,
+    "roi_mass_g": 0.65696,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "dose_engine": "map",
+    "mean_dose_rate_gyh": 0.0010604809385722674,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "dose_engine": "map",
+    "mean_dose_rate_gyh": 0.0007373414783430344,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "map_ldm_tia": {
+  "image": {
+   "max": 1153.4766845703125,
+   "min": 1.4822936058044434,
+   "origin": [
+    -20.0,
+    10.0,
+    3.5
+   ],
+   "size": [
+    12,
+    10,
+    8
+   ],
+   "spacing": [
+    4.0,
+    4.0,
+    5.0
+   ],
+   "sum": 156899.34930300713,
+   "unit": "gy",
+   "weighted": 74251.85070412507
+  },
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "dose_engine": "map",
+    "mean_dose_gy": 436.7120271911242,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84,
+    "tia_mbq_h": 3540.9236111111113,
+    "tia_mbq_s": 12747325.0
+   },
+   "Lesion_1": {
+    "dose_engine": "map",
+    "mean_dose_gy": 1137.073220454772,
+    "roi_mass_g": 0.65696,
+    "roi_volume_ml": 0.64,
+    "tia_mbq_h": 2216.5206944444444,
+    "tia_mbq_s": 7979474.5
+   },
+   "Liver": {
+    "dose_engine": "map",
+    "mean_dose_gy": 305.41849260824887,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52,
+    "tia_mbq_h": 7835.167777777778,
+    "tia_mbq_s": 28206604.0
+   },
+   "Spleen": {
+    "dose_engine": "map",
+    "mean_dose_gy": 212.35433345577394,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44,
+    "tia_mbq_h": 834.3113194444444,
+    "tia_mbq_s": 3003520.75
+   }
+  }
+ },
+ "map_madsen2018": {
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "dose_engine": "map",
+    "mean_dose_gy": 549.2172030047378,
+    "mean_dose_rate_gys": 0.0015163612934056265,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 50.0,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "dose_engine": "map",
+    "mean_dose_gy": 2019.6308422225234,
+    "mean_dose_rate_gys": 0.00394817113317355,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 80.0,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "dose_engine": "map",
+    "mean_dose_gy": 488.9767737288077,
+    "mean_dose_rate_gys": 0.0010604809385722676,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 70.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "dose_engine": "map",
+    "mean_dose_gy": 303.1858676406782,
+    "mean_dose_rate_gys": 0.0007373414783430348,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 60.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "map_svalue_tia": {
+  "logs": [],
+  "results": {
+   "Left kidney": {
+    "dose_engine": "map",
+    "mean_dose_gy": 436.7120271911242,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84,
+    "tia_mbq_h": 3540.9236111111113,
+    "tia_mbq_s": 12747325.0
+   },
+   "Lesion_1": {
+    "dose_engine": "map",
+    "mean_dose_gy": 1137.073220454772,
+    "roi_mass_g": 0.65696,
+    "roi_volume_ml": 0.64,
+    "tia_mbq_h": 2216.5206944444444,
+    "tia_mbq_s": 7979474.5
+   },
+   "Liver": {
+    "dose_engine": "map",
+    "mean_dose_gy": 305.41849260824887,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52,
+    "tia_mbq_h": 7835.168333333333,
+    "tia_mbq_s": 28206606.0
+   },
+   "Spleen": {
+    "dose_engine": "map",
+    "mean_dose_gy": 212.35433345577394,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44,
+    "tia_mbq_h": 834.3113194444444,
+    "tia_mbq_s": 3003520.75
+   }
+  }
+ },
+ "map_uncertainty": {
+  "logs": [
+   "INFO: Teff default for 4 ROI(s), 2 x time from injection (Hanscheid 2018) = 48 h: Liver, Left kidney, Spleen, Lesion_1"
+  ],
+  "results": {
+   "Left kidney": {
+    "dose_engine": "map",
+    "map_unc_rel": 0.038618861884301726,
+    "mean_dose_gy": 378.02538746362455,
+    "mean_dose_map_se_gy": 14.598910227217361,
+    "mean_dose_rate_gys": 0.0015163612934056265,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 3.84
+   },
+   "Lesion_1": {
+    "dose_engine": "map",
+    "map_unc_rel": 0.06588791855764144,
+    "mean_dose_gy": 984.2699948101239,
+    "mean_dose_map_se_gy": 64.8515012567796,
+    "mean_dose_rate_gys": 0.00394817113317355,
+    "roi_mass_g": 0.65696,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 0.64
+   },
+   "Liver": {
+    "dose_engine": "map",
+    "map_unc_rel": 0.022461905497006666,
+    "mean_dose_gy": 264.3754621309316,
+    "mean_dose_map_se_gy": 5.9383766461124505,
+    "mean_dose_rate_gys": 0.0010604809385722676,
+    "roi_mass_g": 20.120800000000003,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 19.52
+   },
+   "Spleen": {
+    "dose_engine": "map",
+    "map_unc_rel": 0.05806589043810116,
+    "mean_dose_gy": 183.8175369259219,
+    "mean_dose_map_se_gy": 10.673528959742196,
+    "mean_dose_rate_gys": 0.0007373414783430348,
+    "roi_mass_g": 1.49496,
+    "roi_teff_h": 48.0,
+    "roi_volume_ml": 1.44
+   }
+  }
+ },
+ "svalue_bqs": {
+  "logs": [
+   "INFO: OpenDose phantom: male (patient sex from the sidecar)",
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 76.78865522021236,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84,
+    "tia_mbq_h": 3540.9236111111113,
+    "tia_mbq_s": 12747325.0
+   },
+   "Liver": {
+    "mean_dose_gy": 34.59843951274535,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52,
+    "tia_mbq_h": 7835.168333333333,
+    "tia_mbq_s": 28206606.0
+   },
+   "Spleen": {
+    "mean_dose_gy": 48.11766570703605,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44,
+    "tia_mbq_h": 834.3113194444444,
+    "tia_mbq_s": 3003520.75
+   }
+  }
+ },
+ "svalue_bqsml": {
+  "logs": [
+   "INFO: OpenDose phantom: male (patient sex from the sidecar)",
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_gy": 76.78865522021236,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84,
+    "tia_mbq_h": 3540.9236111111113,
+    "tia_mbq_s": 12747325.0
+   },
+   "Liver": {
+    "mean_dose_gy": 34.59843678299283,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52,
+    "tia_mbq_h": 7835.167777777778,
+    "tia_mbq_s": 28206604.0
+   },
+   "Spleen": {
+    "mean_dose_gy": 48.11766570703605,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44,
+    "tia_mbq_h": 834.3113194444444,
+    "tia_mbq_s": 3003520.75
+   }
+  }
+ },
+ "tia_table": {
+  "logs": [
+   "INFO: OpenDose phantom: male (patient sex recorded in TIA table)",
+   "WARNING: Skipping dosimetry for ROI 'Lesion_1': RADOT Database: Source organ 'Lesion 1' (resolved as 'Lesion 1') not found in S-value matrix. A lesion or custom structure has no OpenDose organ (do not rename it to one). See radot roi match."
+  ],
+  "results": {
+   "Left kidney": {
+    "mean_dose_fit_se_gy": 4.828541816950788,
+    "mean_dose_gy": 96.57083633901577,
+    "roi_mass_g": 3.9775199999999997,
+    "roi_volume_ml": 3.84,
+    "tia_mbq_h": 4453.130998658328,
+    "tia_mbq_s": 16031271.595169982,
+    "tia_model": "f2",
+    "tia_se_mbq_h": 222.65654993291642
+   },
+   "Liver": {
+    "mean_dose_fit_se_gy": 2.769614909952597,
+    "mean_dose_gy": 55.392298199051936,
+    "roi_mass_g": 20.120800000000003,
+    "roi_volume_ml": 19.52,
+    "tia_mbq_h": 12544.148753678895,
+    "tia_mbq_s": 45158935.513244025,
+    "tia_model": "f2",
+    "tia_se_mbq_h": 627.2074376839448
+   },
+   "Spleen": {
+    "mean_dose_fit_se_gy": 3.434965744882716,
+    "mean_dose_gy": 68.69931489765432,
+    "roi_mass_g": 1.49496,
+    "roi_volume_ml": 1.44,
+    "tia_mbq_h": 1191.176075393374,
+    "tia_mbq_s": 4288233.871416147,
+    "tia_model": "f2",
+    "tia_se_mbq_h": 59.55880376966871
+   }
+  }
+ }
+}
