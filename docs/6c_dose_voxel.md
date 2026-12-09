@@ -100,6 +100,8 @@ Every single-time-point method is a dose rate at the acquisition time multiplied
 
 With `hanscheid2018` and `madsen2018`, the time integration uses the effective half-life of each ROI, so the result is per ROI only. `hanscheid2017`, `jackson2013` and multiple time points reject a dose-rate map (for several time points, see the hybrid below, or the fit after). The results add `mean_dose_rate_gys` (activity image) and `dose_engine: "map"`.
 
+With `--dose-rate-map-uncertainty` (the relative uncertainty image of the map, e.g. OpenGATE `output_dose_uncertainty`), each ROI also gets the statistical uncertainty of the map: `map_unc_rel` (fraction) and `mean_dose_map_se_gy` (`mean_dose_rate_map_se_gyh` with `--dose-rate`). See [section 3](#3-statistical-uncertainty-of-a-monte-carlo-roi-dose).
+
 ```bash
 opengate_dose_rate config.json      # source: spect.nii.gz, CT: ct.nii.gz, activity_bq: 1e6
 radot dose spect.nii.gz -l labels.nii.gz --ct ct.nii.gz -m hanscheid2018 --isotope lu177 \
@@ -110,7 +112,7 @@ radot dose spect.nii.gz -l labels.nii.gz --ct ct.nii.gz -m hanscheid2018 --isoto
 
 With several time points, a Monte Carlo map at every time point (fit after) costs one simulation per time point. The hybrid needs one: the map of one time point $t_k$ gives the dose rate per unit activity of each ROI, and a [`radot integrate`](6e_time_integration.md) table (fit first, activity images) gives the ROI kinetics:
 
-$$D_{	ext{ROI}} = \dot{D}_{\text{ROI}}(t_k) \cdot \frac{\tilde{A}_{\text{ROI}}}{A_{\text{ROI}}(t_k)}$$
+$$D_{\text{ROI}} = \dot{D}_{\text{ROI}}(t_k) \cdot \frac{\tilde{A}_{\text{ROI}}}{A_{\text{ROI}}(t_k)}$$
 
 with $\dot{D}_{\text{ROI}}(t_k)$ the mass-weighted mean of the scaled map in the ROI, $A_{\text{ROI}}(t_k)$ the ROI activity of the image at the acquisition time, and $\tilde{A}_{\text{ROI}}$ the TIA of the table.
 
@@ -173,4 +175,34 @@ for folder, photons in parts:
     variance += (u * mean) ** 2
     total += mean
 unc_organ = variance ** 0.5 / total
+```
+
+### In `radot dose`: `--dose-rate-map-uncertainty`
+
+With a dose-rate map, `--dose-rate-map-uncertainty unc.mhd` gives the uncertainty of each ROI value from one uncertainty image (the merged map of an OpenGATE VRT simulation):
+
+*   The image holds the relative uncertainty of each voxel, a fraction in [0, 1], on the grid of the map. Values outside [0, 1] (a percent image) or another grid are an error. It needs labels and a dose-rate map.
+*   The ROI value is the mass-weighted mean of the map, so the voxels are weighted by their mass.
+*   One image cannot tell the electron dose from the photon dose. radot takes the larger of the two estimates above: the photon one (ROI mean chord) and, when the mean β range of the radionuclide is known, the electron one. Without a mean β range (e.g. $^{225}\text{Ac}$), the photon estimate only, with a WARNING.
+*   The relative uncertainty does not depend on the time integration; the results add `map_unc_rel`, and `mean_dose_map_se_gy` (or `mean_dose_rate_map_se_gyh`). It is `None` where the map is zero in the ROI.
+
+**Table 1.** p142, $^{177}\text{Lu}$ in the liver: ROI uncertainty from `--dose-rate-map-uncertainty` (merged map) and from the electron and photon parts, vs the uncertainty measured with 40 independent simulations, at the activity of one simulation (1 MBq).
+
+| Organ | radot (merged map) | Parts (e/, gamma_tle/) | Measured |
+|---|---|---|---|
+| Liver (self-dose) | 0.44 % | 0.12 % | 0.11 % |
+| Kidney_R | 0.87 % | 0.87 % | 1.40 % |
+| Kidney_L | 2.41 % | 2.40 % | 3.44 % |
+| Spleen | 1.98 % | 1.98 % | 2.40 % |
+| Pancreas | 1.21 % | 1.21 % | 1.34 % |
+| Adrenal_R | 3.74 % | 2.84 % | 3.34 % |
+| Adrenal_L | 3.85 % | 3.84 % | 4.14 % |
+| Stomach | 1.91 % | 1.01 % | 1.01 % |
+| Heart | 0.69 % | 0.62 % | 0.80 % |
+
+For a self-dose, the value is about 4 times too high (the photon model applied to an electron dose); for the cross-doses, 0.6 to 1.9 times the measured value (Table 1). It tells whether the simulation has enough histories. For a closer value, use the parts as above. Checked in `validation/opengate/` (`--opengate=images`).
+
+```bash
+radot dose spect.nii.gz -l labels.nii.gz --ct ct.nii.gz -m hanscheid2018 \
+    --dose-rate-map output/output_dose.mhd --dose-rate-map-uncertainty output/output_dose_uncertainty.mhd
 ```

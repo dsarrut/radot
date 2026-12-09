@@ -49,6 +49,56 @@ def kinetics_time_index(table: dict, time_h: float, isotope: str) -> int:
 DOSE_RATE_MAP_UNITS = {"gy/s": 1.0, "gy/h": 1.0 / 3600.0}
 
 
+def check_map_uncertainty(uncertainty: sitk.Image, image: sitk.Image) -> np.ndarray:
+    """Relative uncertainty image of the map (fraction per voxel, as OpenGATE writes it), as an array.
+    Errors: another grid than the map (and the image), values outside [0, 1] (a percent image)."""
+    from radot.stats import has_same_grid
+
+    if not has_same_grid(uncertainty, image):
+        raise ValueError(
+            "Dose-rate map uncertainty grid does not match the map and activity image grid "
+            "(give the uncertainty image of the same simulation)."
+        )
+    arr = sitk.GetArrayFromImage(uncertainty).astype(np.float64)
+    if not np.all(np.isfinite(arr)) or arr.min() < 0 or arr.max() > 1:
+        raise ValueError(
+            "Dose-rate map uncertainty must be the relative uncertainty of each voxel, a fraction in [0, 1] "
+            f"(as the OpenGATE output_dose_uncertainty); found values in [{np.nanmin(arr):.3g}, {np.nanmax(arr):.3g}]."
+        )
+    return arr
+
+
+def map_roi_uncertainty(
+    rate_arr: np.ndarray,
+    unc_arr: np.ndarray,
+    voxel_mass_g: np.ndarray,
+    mask: np.ndarray,
+    spacing_mm: Tuple[float, float, float],
+    beta_range_mm: Optional[float],
+) -> Optional[float]:
+    """
+    Relative statistical uncertainty of the mass-weighted ROI mean of the map (docs 6c).
+    One history deposits in several voxels, so the voxels are correlated (uncertainty.py): the larger
+    of the photon estimate (correlation along the ROI mean chord) and, when the mean beta range is
+    known, the electron estimate. None when the map is zero in the ROI.
+    """
+    from radot.dose.uncertainty import roi_dose_uncertainty_estimate
+
+    weighted = rate_arr[mask] * voxel_mass_g[mask]  # the ROI mean is mass-weighted
+    if float(np.sum(weighted)) <= 0:
+        return None
+    dose = np.zeros(rate_arr.shape)
+    dose[mask] = weighted
+    unc = np.where(mask, unc_arr, 0.0)
+    est = roi_dose_uncertainty_estimate(dose, unc, mask, spacing_mm=spacing_mm, photons=True)
+    if beta_range_mm is not None:
+        est = max(
+            est,
+            roi_dose_uncertainty_estimate(dose, unc, mask, spacing_mm=spacing_mm, correlation_length_mm=beta_range_mm),
+        )
+    return float(est)
+
+
 def dose_from_rate_map(
     image: sitk.Image,
     dose_rate_map: sitk.Image,
@@ -66,6 +116,7 @@ def dose_from_rate_map(
     dose_rate: bool = False,
     verbose: bool = False,
     kinetics: Optional[dict] = None,
+    dose_rate_map_uncertainty: Optional[sitk.Image] = None,
 ) -> Any:
     """
     Absorbed dose from an external dose-rate map (e.g. OpenGATE opengate_dose_rate output).
@@ -80,6 +131,9 @@ def dose_from_rate_map(
       kinetics (hybrid): the ROI kinetics of a radot integrate table (`kinetics`), D = Ḋ(t) · TIA / A(t),
       with A(t) the ROI activity of the image (it must match the table at that time point)
     - ROI value: mass-weighted mean of the map in the ROI
+    - dose_rate_map_uncertainty: relative uncertainty image of the map (fraction per voxel); adds the
+      relative statistical uncertainty of each ROI value (map_unc_rel, see map_roi_uncertainty) and the
+      matching standard error (mean_dose_map_se_gy, or mean_dose_rate_map_se_gyh with dose_rate)
     Returns the results dict, (results, dose image) for ldm, or the dose image for ldm
     without labels.
     """
@@ -101,6 +155,21 @@ def dose_from_rate_map(
             "Dose-rate map grid does not match the activity image grid "
             "(the map must be computed with the activity image as source)."
         )
+    unc_arr = None
+    beta_range_mm = None
+    if dose_rate_map_uncertainty is not None:
+        if labels is None:
+            raise ValueError("The dose-rate map uncertainty gives ROI uncertainties: it needs labels.")
+        unc_arr = check_map_uncertainty(dose_rate_map_uncertainty, image)
+        from radot.db import nuclide_key
+        from radot.dose.uncertainty import ISOTOPE_MEAN_BETA_RANGE_MM
+
+        beta_range_mm = ISOTOPE_MEAN_BETA_RANGE_MM.get(nuclide_key(isotope).lower())
+        if beta_range_mm is None:
+            logger.warning(
+                f"Map uncertainty: no mean beta range for {isotope}, the ROI uncertainty uses the photon "
+                "correlation model only (docs 6c)."
+            )
 
     # Map unit
     unit = get_metadata_case_insensitive(dose_rate_map, "unit", dose_rate_map_path)
@@ -227,6 +296,13 @@ def dose_from_rate_map(
             else:
                 res["mean_dose_rate_gys"] = mean_rate
                 res["roi_teff_h"] = float(teff)
+        if unc_arr is not None:
+            rel = map_roi_uncertainty(rate_arr, unc_arr, voxel_mass_g, mask, spacing, beta_range_mm)
+            res["map_unc_rel"] = rel
+            if dose_rate:
+                res["mean_dose_rate_map_se_gyh"] = None if rel is None else rel * res["mean_dose_rate_gyh"]
+            else:
+                res["mean_dose_map_se_gy"] = None if rel is None else rel * res["mean_dose_gy"]
         res["dose_engine"] = "map"
         results[roi_name] = res
 
