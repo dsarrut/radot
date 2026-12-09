@@ -28,16 +28,16 @@ from radot.dose.mtp import (
     dose_jackson2013,
     compute_roi_dose_mtp,
 )
-from radot.dose.strategies import (
-    strategy_hanscheid2017,
-    strategy_hanscheid2018,
-    strategy_madsen2018,
-    strategy_svalue,
-    DOSIMETRY_STRATEGIES,
+from radot.dose.presets import (
+    METHOD_PRESETS,
+    S_VALUE_METHODS,
     TIA_UNITS,
     TIA_METHODS,
-    compute_dose_generic,
+    engine_and_time_model,
 )
+from radot.dose.time_models import TIME_MODELS, time_factor_s
+from radot.dose.engines import resolve_phantom
+from radot.dose.roi import run_dose
 from radot.dose.rate_map import (
     DOSE_RATE_MAP_METHODS,
     DOSE_RATE_MAP_UNITS,
