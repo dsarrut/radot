@@ -38,6 +38,7 @@ def compute_roi_dose_file(
     dose_rate_map_path: Optional[Union[str, Path]] = None,
     dose_rate_map_activity_mbq: Optional[float] = None,
     kinetics_path: Optional[Union[str, Path]] = None,
+    dose_rate_map_uncertainty_path: Optional[Union[str, Path]] = None,
 ) -> Any:
     # 0. Check if image_path is actually a JSON config file
     from radot.integrate import is_integrate_file
@@ -62,7 +63,8 @@ def compute_roi_dose_file(
             output_path=output_path, resample_target=resample_target, verbose=verbose,
             hu_threshold=hu_threshold, dose_rate=dose_rate, cascade=cascade,
             dose_rate_map_path=dose_rate_map_path, dose_rate_map_activity_mbq=dose_rate_map_activity_mbq,
-            kinetics_path=kinetics_path, method_params=method_params,
+            kinetics_path=kinetics_path, dose_rate_map_uncertainty_path=dose_rate_map_uncertainty_path,
+            method_params=method_params,
         )
         merged, _ = merge_dose_config(given, load_dose_config(config), given_source="argument")
         timepoints, image_path, labels_path = merged["timepoints"], merged["image_path"], merged["labels_path"]
@@ -73,6 +75,7 @@ def compute_roi_dose_file(
         dose_rate_map_path = merged["dose_rate_map_path"]
         dose_rate_map_activity_mbq = merged["dose_rate_map_activity_mbq"]
         kinetics_path = merged["kinetics_path"]
+        dose_rate_map_uncertainty_path = merged["dose_rate_map_uncertainty_path"]
         method_params = merged["method_params"]
 
     # defaults, after the config
@@ -95,7 +98,8 @@ def compute_roi_dose_file(
             raise ValueError("A ROI TIA table already integrates the time points: no 'timepoints'.")
         check_tia_table_options(
             method, cascade=cascade, hu_threshold=hu_threshold, dose_rate=dose_rate,
-            total_activity_mbq=total_activity_mbq, dose_rate_map=dose_rate_map_path is not None,
+            total_activity_mbq=total_activity_mbq,
+            dose_rate_map=dose_rate_map_path is not None or dose_rate_map_uncertainty_path is not None,
             resample=resample_target, method_params=method_params,
         )
         if not labels_path:
@@ -114,8 +118,8 @@ def compute_roi_dose_file(
     if timepoints is not None or isinstance(image_path, (list, tuple)):
         if kinetics_path is not None:
             raise ValueError("--kinetics goes with the activity image of one time point (the map's).")
-        if dose_rate_map_path is not None:
-            raise ValueError("A dose-rate map cannot be used with multiple time points.")
+        if dose_rate_map_path is not None or dose_rate_map_uncertainty_path is not None:
+            raise ValueError("A dose-rate map (or its uncertainty) cannot be used with multiple time points.")
         check_unused_options(
             method or "jackson2013",
             multi_tp=True,
@@ -292,6 +296,10 @@ def compute_roi_dose_file(
         dose_rate_map_path = Path(dose_rate_map_path)
         if not dose_rate_map_path.exists():
             raise FileNotFoundError(f"Dose-rate map not found: {dose_rate_map_path}")
+    if dose_rate_map_uncertainty_path is not None:
+        dose_rate_map_uncertainty_path = Path(dose_rate_map_uncertainty_path)
+        if not dose_rate_map_uncertainty_path.exists():
+            raise FileNotFoundError(f"Dose-rate map uncertainty not found: {dose_rate_map_uncertainty_path}")
     if labels_path is not None and not labels_path.exists():
         raise FileNotFoundError(f"Labels image not found: {labels_path}")
 
@@ -392,6 +400,7 @@ def compute_roi_dose_file(
         dose_rate_map_path=dose_rate_map_path,
         dose_rate_map_activity_mbq=dose_rate_map_activity_mbq,
         kinetics=Path(kinetics_path) if kinetics_path is not None else None,
+        dose_rate_map_uncertainty=dose_rate_map_uncertainty_path,
     )
 
     if method_key == "ldm":
@@ -529,6 +538,7 @@ def pretty_print_dose(results: dict) -> None:
     else:
         headers = ["ROI", "Mean Dose (Gy)", "Mass (g)", "Volume (mL)", "Teff (h)"]
 
+    has_map_unc = any("map_unc_rel" in data for data in results.values())
     rows = []
     for roi, data in results.items():
         if is_rate:
@@ -566,6 +576,12 @@ def pretty_print_dose(results: dict) -> None:
     if not rows:
         sys.stdout.write("No dose computed.\n")
         return
+
+    if has_map_unc:  # statistical uncertainty of the dose-rate map (--dose-rate-map-uncertainty)
+        headers = headers + ["Map unc. (%)"]
+        for row, data in zip(rows, results.values()):
+            rel = data.get("map_unc_rel")
+            row.append("-" if rel is None else f"{100.0 * rel:.2f}")
 
     # Compute column widths
     col_widths = [len(h) for h in headers]

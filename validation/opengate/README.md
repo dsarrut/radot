@@ -33,7 +33,9 @@ python validation/opengate/report.py         # regenerate docs/7_validation_open
 - `images` level: radot runs on the real CT, liver and labels, and the OpenGATE dose rate is averaged
   over the same masks. The data (74 MB) are downloaded on first use (`python validation/opengate/download_data.py`
   does the same) and checked against their SHA-256. It also checks that the stored JSON values are those
-  of the OpenGATE images. On p142, both levels agree within 0.02 percentage points.
+  of the OpenGATE images. On p142, both levels agree within 0.02 percentage points. It also checks
+  `--dose-rate-map-uncertainty` (Lu-177, merged map) against the batch measurement
+  (`benchmarks.RADOT_MAP_UNCERTAINTY_RATIO_RANGE`).
 - `simulate` level: needs opengate. Reruns the 4 simulations on the downloaded inputs, at the activity
   of the configurations (1 MBq; 0.5 MBq for I-131, 0.1 MBq for Ac-225): Lu-177, Y-90 and I-131 as the
   references (`create_campaigns.py`, parallel jobs on all cores, bremsstrahlung included), Ac-225 too

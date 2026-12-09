@@ -734,6 +734,7 @@ def dose_list():
         "         svalue, ldm on a TIA image: Dose = map * TIA / map activity\n"
         "         --kinetics tia_rois.json (hybrid): Dose = Ddot(t) * TIA / A(t) per ROI (TIA from the table)\n"
         "         Ddot(t) = map * (image total activity) / (map activity)\n"
+        "         --dose-rate-map-uncertainty unc.mhd: ROI statistical uncertainty of the map (map_unc_rel)\n"
     )
 
 
@@ -820,6 +821,13 @@ def dose_list():
     "Default: sidecar 'source_activity_mbq', else the map is an absolute dose rate.",
 )
 @click.option(
+    "--dose-rate-map-uncertainty",
+    "dose_rate_map_uncertainty_path",
+    type=click.Path(exists=True, path_type=Path),
+    help="Relative uncertainty image of the dose-rate map (fraction per voxel, e.g. OpenGATE "
+    "output_dose_uncertainty). Adds the statistical uncertainty of each ROI value.",
+)
+@click.option(
     "--kinetics",
     "kinetics_path",
     type=click.Path(exists=True, path_type=Path),
@@ -876,6 +884,7 @@ def dose(
     dose_rate_map_path,
     dose_rate_map_activity,
     kinetics_path,
+    dose_rate_map_uncertainty_path,
 ):
     """Compute absorbed doses for specified regions of interest (ROI)."""
     from radot.dose import compute_roi_dose_file, load_dose_config
@@ -968,6 +977,7 @@ def dose(
         "dose_rate_map_path": dose_rate_map_path,
         "dose_rate_map_activity_mbq": dose_rate_map_activity,
         "kinetics_path": kinetics_path,
+        "dose_rate_map_uncertainty_path": dose_rate_map_uncertainty_path,
         "method_params": cli_method_params,
     }
     merged, _ = merge_dose_config(cli_values, config_dict, given_source="option")
@@ -1024,6 +1034,7 @@ def dose(
             dose_rate_map_path=merged["dose_rate_map_path"],
             dose_rate_map_activity_mbq=merged["dose_rate_map_activity_mbq"],
             kinetics_path=merged["kinetics_path"],
+            dose_rate_map_uncertainty_path=merged["dose_rate_map_uncertainty_path"],
         )
     except Exception as e:
         handle_cli_exception(e)
