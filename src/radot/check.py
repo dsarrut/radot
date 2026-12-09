@@ -274,7 +274,7 @@ def required_fields(unit: Optional[str], method: Optional[str]) -> Dict[str, tup
     Sidecar fields needed for an activity image: {field: (level if missing, reason)}.
     Without a method, the fields of a generic dosimetry are expected (missing = WARN).
     """
-    from radot.dose.strategies import S_VALUE_METHODS, TIA_UNITS
+    from radot.dose.presets import S_VALUE_METHODS, TIA_UNITS
 
     need = Level.FAIL if method else Level.WARN
     unit = (unit or "").lower()
@@ -312,7 +312,7 @@ def check_meta_sidecar(ctx: CheckContext) -> List[Finding]:
 
 @register_check("meta.required", ["activity"], "Sidecar fields needed by the dosimetry are present")
 def check_meta_required(ctx: CheckContext) -> List[Finding]:
-    from radot.dose.strategies import TIA_METHODS, TIA_UNITS
+    from radot.dose.presets import TIA_METHODS, TIA_UNITS
 
     findings = []
     for p in ctx.activity:
@@ -397,7 +397,7 @@ def check_meta_dates_order(ctx: CheckContext) -> List[Finding]:
 
 @register_check("meta.time_from_injection", ["activity"], "Time from injection is plausible for the half-life; time points distinct")
 def check_meta_time_from_injection(ctx: CheckContext) -> List[Finding]:
-    from radot.dose.strategies import TIA_UNITS
+    from radot.dose.presets import TIA_UNITS
 
     findings = []
     max_hl = ctx.thresholds["time_from_injection"]["max_half_lives"]
@@ -523,7 +523,7 @@ def check_meta_radionuclide(ctx: CheckContext) -> List[Finding]:
 
 @register_check("meta.decay_correction", ["activity"], "Decay correction of each activity image known (start, none, admin)")
 def check_meta_decay_correction(ctx: CheckContext) -> List[Finding]:
-    from radot.dose.strategies import TIA_UNITS
+    from radot.dose.presets import TIA_UNITS
     from radot.meta import DECAY_CORRECTIONS
 
     findings = []
@@ -732,7 +732,7 @@ def _decay_to_acquisition(ctx: CheckContext, p: Path) -> bool:
 
 @register_check("activity.fov_fraction", ["activity"], "Total activity in the image vs injected activity (decay-corrected)")
 def check_activity_fov_fraction(ctx: CheckContext) -> List[Finding]:
-    from radot.dose.strategies import TIA_UNITS
+    from radot.dose.presets import TIA_UNITS
 
     th = ctx.thresholds["activity_balance"]
     findings = []
@@ -1277,9 +1277,9 @@ def run_checks(
     elif isinstance(activity, (str, Path)):
         activity = [activity]
     if method:
-        from radot.dose.strategies import DOSIMETRY_STRATEGIES
+        from radot.dose.presets import LISTED_METHODS
 
-        known = list(DOSIMETRY_STRATEGIES) + ["ldm", "jackson2013"]
+        known = list(LISTED_METHODS)
         if method.lower() not in known:
             raise ValueError(f"Unknown method '{method}'. Available: {known}")
     if isinstance(thresholds, dict):

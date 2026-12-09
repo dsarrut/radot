@@ -1,4 +1,4 @@
-"""Dose from an external dose-rate map (e.g. OpenGATE Monte Carlo)."""
+"""Dose from an external dose-rate map (e.g. OpenGATE Monte Carlo): the map engine (docs 6c)."""
 
 import logging
 from typing import List, Optional, Dict, Any, Tuple
@@ -6,8 +6,7 @@ import numpy as np
 import SimpleITK as sitk
 from pathlib import Path
 
-from radot.db import get_physical_half_life_h
-from radot.dose.models import log_teff_sources, resolve_teff_h
+from radot.dose.time_models import KINETICS_METHOD, kinetics_time_index
 
 logger = logging.getLogger("radot")
 
@@ -15,36 +14,6 @@ logger = logging.getLogger("radot")
 # Methods accepting an external dose-rate map (e.g. OpenGATE): the map replaces the S-value
 # or the local deposition, the method only selects the time integration
 DOSE_RATE_MAP_METHODS = ("hanscheid2018", "madsen2018", "ldm", "svalue", "kinetics")
-# Hybrid: the map at one time point, the ROI kinetics from a radot integrate table (docs 6c)
-KINETICS_METHOD = "kinetics"
-# Relative tolerance between the ROI activity of the table at the map time point and the one of the image
-KINETICS_ACTIVITY_RTOL = 1e-3
-# Tolerance (h) to match the image time with a time point of the table
-KINETICS_TIME_ATOL_H = 1e-3
-
-
-def kinetics_time_index(table: dict, time_h: float, isotope: str) -> int:
-    """Index of the image time point in a radot integrate table (activity, same radionuclide). Errors:
-    a dose-rate table, another radionuclide, an image time that is not a time point of the table."""
-    from radot.db import nuclide_key
-
-    if table.get("quantity", "activity") != "activity":
-        raise ValueError(
-            "--kinetics needs a radot integrate table of activity images (fit first); this one integrates "
-            f"{table.get('quantity')!r}."
-        )
-    t_iso = table.get("radionuclide")
-    if t_iso is None or nuclide_key(t_iso) != nuclide_key(isotope):
-        raise ValueError(f"--kinetics: the table radionuclide ({t_iso}) differs from the image ({isotope}).")
-    times = [float(t) for t in table.get("times_h") or []]
-    for i, t in enumerate(times):
-        if abs(t - time_h) <= KINETICS_TIME_ATOL_H:
-            return i
-    raise ValueError(
-        f"--kinetics: the image time ({time_h:.3f} h after injection) is not a time point of the table "
-        f"({', '.join(f'{t:.3f}' for t in times)} h): the map and its image must be one of the integrated "
-        "time points."
-    )
 # Dose-rate map units, factor to Gy/s
 DOSE_RATE_MAP_UNITS = {"gy/s": 1.0, "gy/h": 1.0 / 3600.0}
 
@@ -206,129 +175,32 @@ def dose_from_rate_map(
         * scale
     )
 
-    ln2 = np.log(2)
-    t_s = None if is_tia else time_from_injection_h * 3600.0
+    from radot.dose.presets import engine_and_time_model
+    from radot.dose.roi import run_dose
 
-    def time_factor_s(roi_name: Optional[str]) -> Tuple[float, Optional[float]]:
-        """Time-integration factor (s) and Teff (h) for one ROI."""
-        if is_tia:
-            return 1.0, None
-        if method_key == "ldm":
-            teff = get_physical_half_life_h(isotope)
-            k = ln2 / (teff * 3600.0)
-            return float(np.exp(k * t_s) / k), teff
-        teff, _ = resolve_teff_h(method_key, roi_name, method_params, time_from_injection_h, isotope)
-        if method_key == "hanscheid2018":
-            return teff * 3600.0 / ln2, teff
-        k = ln2 / (teff * 3600.0)
-        return float(np.exp(k * t_s) / k), teff
-
-    spacing = image.GetSpacing()
-    voxel_volume_ml = (spacing[0] * spacing[1] * spacing[2]) / 1000.0
-    from radot.stats import density_map_g_ml
-
-    density_arr = density_map_g_ml(  # CT, else water with a WARNING
-        sitk.GetArrayFromImage(ct_image) if ct_image is not None else None, rate_arr.shape
+    _, time_model = engine_and_time_model(method_key, is_tia, dose_rate, has_map=True)
+    return run_dose(
+        method=method,
+        engine="map",
+        time_model=time_model,
+        image=image,
+        image_arr=image_arr,
+        isotope=isotope,
+        time_from_injection_h=time_from_injection_h,
+        labels=labels,
+        labels_map=labels_map,
+        rois=rois,
+        ct_arr=sitk.GetArrayFromImage(ct_image) if ct_image is not None else None,
+        method_params=method_params,
+        rate_arr=rate_arr,
+        kinetics=kinetics,
+        kinetics_index=t_index,
+        unc_arr=unc_arr,
+        beta_range_mm=beta_range_mm,
+        engine_notes={
+            "map unit": unit,
+            "map activity": "absolute" if dose_rate_map_activity_mbq is None else f"{dose_rate_map_activity_mbq:.3e} MBq",
+            "map scale factor": f"{scale:.4e}",
+        },
+        verbose=verbose,
     )
-    voxel_mass_g = voxel_volume_ml * density_arr
-
-    dose_image = None
-    if method_key == "ldm":
-        if dose_rate:
-            dose_arr = rate_arr * 3600.0
-        else:
-            dose_arr = rate_arr * time_factor_s(None)[0]
-        dose_image = sitk.GetImageFromArray(dose_arr.astype(np.float32))
-        dose_image.CopyInformation(image)
-        dose_image.SetMetaData("unit", "gy/h" if dose_rate else "gy")
-        dose_image.SetMetaData("modality", "dose")
-        if labels is None:
-            return dose_image
-
-    labels_arr = sitk.GetArrayFromImage(labels)
-    results = {}
-    for label_val, roi_name in (labels_map or {}).items():
-        if rois and roi_name not in rois:
-            continue
-        mask = labels_arr == label_val
-        if not np.any(mask):
-            continue
-        if kinetics is not None and roi_name not in kinetics["rois"]:
-            if rois:
-                raise ValueError(f"--kinetics: ROI '{roi_name}' is requested but not in the kinetics table.")
-            logger.warning(f"--kinetics: ROI '{roi_name}' not in the kinetics table: skipped.")
-            continue
-        roi_mass_g = float(np.sum(voxel_mass_g[mask]))
-        roi_volume_ml = float(np.sum(mask) * voxel_volume_ml)
-        mean_rate = float(np.sum(rate_arr[mask] * voxel_mass_g[mask]) / roi_mass_g)
-        res = {"roi_mass_g": roi_mass_g, "roi_volume_ml": roi_volume_ml}
-        if dose_rate:
-            res["mean_dose_rate_gyh"] = mean_rate * 3600.0
-        elif kinetics is not None:
-            entry = kinetics["rois"][roi_name]
-            a_mbq = float(np.sum(image_arr[mask]) / 1e6)  # activity at the acquisition time
-            a_table = float(entry["activities_mbq"][t_index])
-            if a_mbq <= 0 or abs(a_mbq / a_table - 1.0) > KINETICS_ACTIVITY_RTOL:
-                raise ValueError(
-                    f"--kinetics: ROI '{roi_name}' activity at {time_from_injection_h:.2f} h is {a_mbq:.4g} MBq "
-                    f"in the image and {a_table:.4g} MBq in the table: the table was made with other images or "
-                    "labels at this time point."
-                )
-            tia_mbq_s = float(entry["tia_mbq_h"]) * 3600.0
-            dose = mean_rate * tia_mbq_s / a_mbq
-            res["mean_dose_gy"] = dose
-            res["mean_dose_rate_gys"] = mean_rate
-            res["activity_mbq"] = a_mbq
-            res["tia_mbq_h"] = float(entry["tia_mbq_h"])
-            se = entry.get("tia_se_mbq_h")
-            res["tia_se_mbq_h"] = None if se is None else float(se)
-            # part of the dose uncertainty from the TIA fit only (map and mass not included)
-            res["mean_dose_fit_se_gy"] = None if se is None else dose * float(se) / float(entry["tia_mbq_h"])
-            res["tia_model"] = entry.get("model")
-            res["kinetics_time_h"] = float(time_from_injection_h)
-        else:
-            factor, teff = time_factor_s(roi_name)
-            res["mean_dose_gy"] = mean_rate * factor
-            if is_tia:
-                tia_mbq_s = float(np.sum(image_arr[mask]) / 1e6)
-                res["tia_mbq_s"] = tia_mbq_s
-                res["tia_mbq_h"] = tia_mbq_s / 3600.0
-            else:
-                res["mean_dose_rate_gys"] = mean_rate
-                res["roi_teff_h"] = float(teff)
-        if unc_arr is not None:
-            rel = map_roi_uncertainty(rate_arr, unc_arr, voxel_mass_g, mask, spacing, beta_range_mm)
-            res["map_unc_rel"] = rel
-            if dose_rate:
-                res["mean_dose_rate_map_se_gyh"] = None if rel is None else rel * res["mean_dose_rate_gyh"]
-            else:
-                res["mean_dose_map_se_gy"] = None if rel is None else rel * res["mean_dose_gy"]
-        res["dose_engine"] = "map"
-        results[roi_name] = res
-
-        if verbose or logger.isEnabledFor(logging.DEBUG):
-            log_msg = (
-                f"\nDosimetry calculation log for ROI '{roi_name}' using {method} with a dose-rate map:\n"
-                f"  - Radionuclide: {isotope}\n"
-                f"  - Map unit: {unit}, map activity: "
-                f"{'absolute' if dose_rate_map_activity_mbq is None else f'{dose_rate_map_activity_mbq:.3e} MBq'}\n"
-                f"  - Image total: {image_total:.3e} {'Bq.s' if is_tia else 'Bq'} (map scale factor {scale:.4e})\n"
-                f"  - ROI Volume: {roi_volume_ml:.3f} mL ({int(np.sum(mask))} voxels)\n"
-                f"  - ROI Mass: {roi_mass_g:.3f} g\n"
-                + (
-                    f"  - Dose: mass-weighted mean of the scaled map\n"
-                    if is_tia
-                    else f"  - Mean dose rate at {time_from_injection_h:.3f} h: {mean_rate:.4e} Gy/s\n"
-                )
-                + "\n".join(f"  - {k}: {v}" for k, v in res.items() if k.startswith(("mean_dose", "roi_teff")))
-            )
-            if verbose:
-                logger.info(log_msg)
-            else:
-                logger.debug(log_msg)
-
-    if not is_tia and not dose_rate and kinetics is None:
-        log_teff_sources(method_key, results.keys(), method_params, time_from_injection_h, isotope)
-    if method_key == "ldm":
-        return results, dose_image
-    return results
