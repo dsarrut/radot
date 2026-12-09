@@ -462,7 +462,7 @@ def compute_roi_dose(
     spacing = image.GetSpacing()
     voxel_volume_ml = (spacing[0] * spacing[1] * spacing[2]) / 1000.0
 
-    image_arr = sitk.GetArrayFromImage(image)
+    image_arr = sitk.GetArrayFromImage(image).astype(np.float64)  # float64 sums and products
 
     if method_key == "ldm":
         from radot.db import get_physical_half_life_h

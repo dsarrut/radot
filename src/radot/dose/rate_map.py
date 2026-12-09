@@ -185,7 +185,7 @@ def dose_from_rate_map(
     if dose_rate_map_activity_mbq is None:
         a = get_metadata_case_insensitive(dose_rate_map, "source_activity_mbq", dose_rate_map_path)
         dose_rate_map_activity_mbq = float(a) if a is not None else None
-    image_arr = sitk.GetArrayFromImage(image)
+    image_arr = sitk.GetArrayFromImage(image).astype(np.float64)  # float64 sums and products
     image_total = float(np.sum(image_arr))
     if dose_rate_map_activity_mbq is not None:
         if dose_rate_map_activity_mbq <= 0:
