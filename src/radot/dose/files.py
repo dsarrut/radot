@@ -14,6 +14,7 @@ from radot.dose.compute import (
 )
 from radot.dose.config import load_dose_config, merge_dose_config
 from radot.dose.mtp import compute_roi_dose_mtp
+from radot.dose.presets import resolve_method
 
 logger = logging.getLogger("radot")
 
@@ -39,7 +40,12 @@ def compute_roi_dose_file(
     dose_rate_map_activity_mbq: Optional[float] = None,
     kinetics_path: Optional[Union[str, Path]] = None,
     dose_rate_map_uncertainty_path: Optional[Union[str, Path]] = None,
+    engine: Optional[str] = None,
+    time_model: Optional[str] = None,
 ) -> Any:
+    """Dose from files: a method (preset) or an engine and a time model (presets.resolve_method), a dose
+    config (an explicit value wins), a ROI TIA table, multiple time points or one image (compute_roi_dose);
+    writes the ROI table and, for a dose image, the image."""
     # 0. Check if image_path is actually a JSON config file
     from radot.integrate import is_integrate_file
 
@@ -50,6 +56,8 @@ def compute_roi_dose_file(
         and not is_integrate_file(image_path)
         and config is None
         and method is None
+        and engine is None
+        and time_model is None
         and isotope is None
     ):
         config = image_path
@@ -59,7 +67,7 @@ def compute_roi_dose_file(
     if config is not None:
         given = dict(
             timepoints=timepoints, image_path=image_path, labels_path=labels_path, ct_path=ct_path,
-            method=method, isotope=isotope, total_activity_mbq=total_activity_mbq, rois=rois,
+            method=method, engine=engine, time_model=time_model, isotope=isotope, total_activity_mbq=total_activity_mbq, rois=rois,
             output_path=output_path, resample_target=resample_target, verbose=verbose,
             hu_threshold=hu_threshold, dose_rate=dose_rate, cascade=cascade,
             dose_rate_map_path=dose_rate_map_path, dose_rate_map_activity_mbq=dose_rate_map_activity_mbq,
@@ -69,6 +77,7 @@ def compute_roi_dose_file(
         merged, _ = merge_dose_config(given, load_dose_config(config), given_source="argument")
         timepoints, image_path, labels_path = merged["timepoints"], merged["image_path"], merged["labels_path"]
         ct_path, method, isotope = merged["ct_path"], merged["method"], merged["isotope"]
+        engine, time_model = merged["engine"], merged["time_model"]
         total_activity_mbq, rois, output_path = merged["total_activity_mbq"], merged["rois"], merged["output_path"]
         resample_target, verbose, hu_threshold = merged["resample_target"], merged["verbose"], merged["hu_threshold"]
         dose_rate, cascade = merged["dose_rate"], merged["cascade"]
@@ -84,6 +93,16 @@ def compute_roi_dose_file(
     dose_rate = bool(dose_rate) if dose_rate is not None else False
     cascade = bool(cascade) if cascade is not None else False
     rois = list(rois) if rois else None  # an empty ROI list is no filter: all the ROIs
+    # Method name of the computation (a preset, or an engine x time model pair): used for the checks
+    # here; compute_roi_dose gets the choice as given and resolves it the same way
+    choice = dict(method=method, engine=engine, time_model=time_model)
+    if (engine is not None or time_model is not None) and (
+        timepoints is not None or isinstance(image_path, (list, tuple))
+    ):
+        raise ValueError("Multiple time points: method jackson2013 only, not an engine and a time model.")
+    method, run_dose_rate, _ = resolve_method(
+        method, engine, time_model, has_map=dose_rate_map_path is not None, dose_rate=dose_rate
+    )
 
     # ROI TIA table (radot integrate, fit first at ROI level) dispatch
     from radot.integrate import is_integrate_file
@@ -385,7 +404,7 @@ def compute_roi_dose_file(
     results = compute_roi_dose(
         image=image,
         labels=labels,
-        method=method,
+        **choice,
         isotope=isotope,
         rois=rois,
         ct_image=ct_image,
@@ -412,13 +431,13 @@ def compute_roi_dose_file(
                     image_out, table_out = output_path, _with_suffix(output_path, "_rois.json")
                 else:
                     table_out, image_out = output_path, _with_suffix(output_path, "_dose.nii.gz")
-                _write_dose_image(dose_image, image_out, image_path, dose_rate, isotope)
+                _write_dose_image(dose_image, image_out, image_path, run_dose_rate, isotope)
                 write_results(results_dict, table_out)
             pretty_print_dose(results_dict)
             return results
         if not output_path:
             output_path = Path("dose.nii.gz")
-        _write_dose_image(results, output_path, image_path, dose_rate, isotope)
+        _write_dose_image(results, output_path, image_path, run_dose_rate, isotope)
         return results
 
     # Print results to stdout

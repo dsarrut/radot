@@ -14,6 +14,8 @@ A dose calculation combines two independent parts:
 * **How the energy is deposited** (the dose-rate engine): organ S-values (OpenDose, self-dose), a constant (Hänscheid 2017), the local deposition of the non-penetrating emissions (LDM), or an external Monte Carlo map (photons and cross-doses included).
 * **How the activity is integrated over time** (the time model): from one time point with an effective half-life (Hänscheid 2017/2018, Madsen 2018), physical decay only (LDM), a fit of several time points (Jackson 2013; or `radot integrate`, see [time integration](6e_time_integration.md)), or nothing when the image is already a time-integrated activity (TIA).
 
+**Table 1.** The methods.
+
 | Method | Level | Energy deposition | Time model | Input images | Output |
 |---|---|---|---|---|---|
 | `hanscheid2017` | organ | constant 0.125 (Lu-177 only) | one time point, $T_{\text{eff}}$ (default: physical half-life) | activity, labels | ROI table |
@@ -24,6 +26,21 @@ A dose calculation combines two independent parts:
 | `ldm` | voxel | local deposition (non-penetrating, optional decay chain) | physical decay, or none (TIA image) | activity or TIA (CT for the density) | dose image (+ ROI table with labels) |
 | `--dose-rate-map` | voxel engine | external Monte Carlo dose rate | that of the method (`hanscheid2018`, `madsen2018`, `ldm`, `svalue`) | activity or TIA, the map (labels) | ROI table; dose image with `ldm` |
 | `--dose-rate-map --kinetics` | voxel engine | external Monte Carlo dose rate at one time point | ROI kinetics of a `radot integrate` table | activity at one time point of the table, the map, labels | ROI table |
+
+Each method is a preset: a **dose-rate engine** (`svalue`, `hanscheid2017`, `ldm`, `map`) and a **time model** (`tia`, `physical`, `hanscheid2018`, `teff`, `kinetics`, `rate`). The dose of a ROI is $D = \dot{D}(t) \cdot f$: the engine gives the dose rate $\dot{D}(t)$ at the acquisition time (Gy/s), the time model the factor $f$ (s). `radot dose-list` prints the presets, the formula of each engine and time model, and the allowed pairs.
+
+Instead of `-m`, `--engine` and `--time-model` (both) choose the pair directly. A pair of a preset runs as the preset (same results; e.g. `--engine svalue --time-model teff` is `madsen2018`, `--engine ldm --time-model rate` is `ldm --dose-rate`). Four pairs have no method name:
+
+**Table 2.** Engine × time model pairs without a preset.
+
+| `--engine` | `--time-model` | Dose | Output |
+|---|---|---|---|
+| `svalue` | `rate` | ROI dose rate (Gy/h) from the S-value: $A_{\text{ROI}}(t) \cdot S$ | ROI table |
+| `svalue` | `physical` | S-value with physical decay only (no biological clearance: usually an overestimate) | ROI table |
+| `ldm` | `hanscheid2018` | LDM ROI dose rate × $T_{\text{eff}} / \ln 2$ ($T_{\text{eff}} = 2t$ or given) | ROI table |
+| `ldm` | `teff` | LDM ROI dose rate × $e^{kt}/k$ (given $T_{\text{eff}}$ per ROI) | ROI table |
+
+The other pairs are errors (e.g. `hanscheid2017` with a time model other than `teff`: its constant was fitted for that formula). With a per-ROI time factor (`hanscheid2018`, `teff`) the `ldm` engine gives a ROI table only, no dose image. The `map` engine is `--dose-rate-map`: with `--engine`, give `--engine map`. An explicit time model is never changed by the image: `tia` needs a TIA image, the others an activity image (with `-m`, a TIA image selects `tia` for `svalue` and `ldm`, as below). `--dose-rate` is the time model `rate`: with `--engine`, use `--time-model rate`.
 
 ## 2. Which one?
 
@@ -40,7 +57,7 @@ The validation against Monte Carlo and the SNMMI challenge is in [OpenGATE valid
 * **Activity image**: `bq` (per voxel), `bqml`, or `suv`/`sul` (converted to activity with the sidecar, see [units](3a_images_units.md)); time from injection from the sidecar dates; `decay_correction` required (`start`, `none`, or `admin`: an image decay-corrected to the injection time is brought back to the acquisition time, see [decay correction](1b_meta.md#decay-correction-of-the-activity-images)). **TIA image**: unit `bqs` (Bq·s per voxel) or `bqsml` (Bq·s/mL); see [TIA images](#time-integrated-activity-tia-images).
 * **Labels**: a label image and its sidecar (`{"1": "Liver", ...}`); names resolved to OpenDose organs (see [ROI names](2b_roi_names.md)). Required for the organ methods, optional for `ldm`. A label image without a readable sidecar is an error (the ROI names are unknown). In the sidecar, the integer keys are the label ids; other keys (e.g. `"modality"` written by `radot meta`) are metadata, not ROIs; a sidecar without any label id is an error. A ROI requested with `--rois` must have voxels in the label image (at every time point for `jackson2013`), else it is an error; without `--rois`, labels with no voxel are skipped.
 * **CT**: voxel density $\rho = 1 + \text{HU}/1000$, floored at 0.001 g/mL (air below −1000 HU, CT padding), the same rule everywhere; the ROI mass is the sum of the voxel masses. Used for the ROI mass (S-value mass scaling, mass-weighted means) and the LDM voxel mass; with LDM, voxels below `--hu-threshold` (−800 HU, air) get no dose.
-* **ROI table** (JSON results file): per ROI `mean_dose_gy`, `roi_mass_g`, `roi_volume_ml`, plus the method values (`roi_teff_h`, `tia_mbq_s`, `fit_params`, ...). The file holds the table under `rois`, with the format version and the radot version:
+* **ROI table** (JSON results file): per ROI `mean_dose_gy` (or `mean_dose_rate_gyh` with the time model `rate`), `roi_mass_g`, `roi_volume_ml`, `dose_engine` and `time_model` (the pair used; `jackson2013` reports `svalue` and `jackson2013`), `mean_dose_rate_gys` (the engine dose rate at the acquisition time, activity images), plus the method values (`roi_teff_h`, `tia_mbq_s`, `fit_params`, ...). The file holds the table under `rois`, with the format version and the radot version:
 
     ```json
     {
@@ -73,7 +90,7 @@ radot dose tia.nii.gz -l labels.nii.gz --ct ct.nii.gz -m ldm --isotope lu177 -o 
 
 ### Listing the methods: `radot dose-list`
 
-Prints the equations of all the methods.
+Prints the methods as engine × time model presets, the formula of each engine and time model, and the allowed `--engine` / `--time-model` pairs.
 
 ```bash
 radot dose-list
@@ -92,13 +109,14 @@ radot dose -c <config_json> [options]
 * -l, --labels <labels_path>: Label image. Required for the organ methods, optional for `ldm`.
 * --ct <ct_path>: CT image, for the density and the ROI masses.
 * -m, --method <hanscheid2017|hanscheid2018|madsen2018|jackson2013|svalue|ldm>: Dosimetry method.
+* --engine <svalue|hanscheid2017|ldm|map>, --time-model <tia|physical|hanscheid2018|teff|kinetics|rate>: Instead of `-m`, both together: an engine × time model pair (see [Table 2](#1-two-choices-behind-every-method)). Giving `-m` with either is an error; single time point only.
 * --isotope <name>: Radionuclide (e.g. Lu177, Y90). Default: the `radionuclide` of the activity image sidecar (all time points must agree); an option that contradicts the sidecar is an error.
 * --rois <name>: ROI to include. Can be repeated or comma-separated. Default: all the labels (an empty list in a config or the API means all the labels too).
-* --teff <ROI:value>: Effective half-life per ROI in hours (e.g. --teff Liver:45.0 --teff Kidney_L:32.0). `hanscheid2017`, `hanscheid2018`, `madsen2018` only.
+* --teff <ROI:value>: Effective half-life per ROI in hours (e.g. --teff Liver:45.0 --teff Kidney_L:32.0). `hanscheid2017`, `hanscheid2018`, `madsen2018` only, or the time models `hanscheid2018` and `teff`.
 * --total-activity <float>: Total activity of the image in MBq (rescales the image; activity images only, single time point).
-* --hu-threshold <float>: `ldm` without a dose-rate map: CT values below this (default −800 HU) get no dose (air).
+* --hu-threshold <float>: `ldm` (or the `ldm` engine) without a dose-rate map: CT values below this (default −800 HU) get no dose (air).
 * --dose-rate: `ldm`, or a dose-rate map: dose rate at the acquisition time (Gy/h) instead of the absorbed dose.
-* --cascade / --no-cascade: `ldm` without a dose-rate map: include the decay chain in secular equilibrium (default: no).
+* --cascade / --no-cascade: `ldm` (or the `ldm` engine) without a dose-rate map: include the decay chain in secular equilibrium (default: no).
 * --dose-rate-map <path>: External dose-rate image (e.g. OpenGATE), see [voxel level](6c_dose_voxel.md#2-external-dose-rate-map-monte-carlo).
 * --kinetics <path>: With `--dose-rate-map`: a `radot integrate` ROI TIA table (activity images); the image and the map are one of its time points. Hybrid dose per ROI, see [voxel level](6c_dose_voxel.md#hybrid-one-map-and-the-roi-kinetics-kinetics). Sets the method (`kinetics`).
 * --dose-rate-map-activity <float>: Activity (MBq) that produced the dose-rate map. Default: the map sidecar key `source_activity_mbq`, else the map is an absolute dose rate.
@@ -137,7 +155,7 @@ radot dose -c dose_config.json                      # explicit flag
 radot dose dose_config.json -o custom_output.json   # any setting can be overridden
 ```
 
-An option given on the command line (or an argument given to `compute_roi_dose_file` in Python) always wins over the config file, including `--no-cascade`, `--hu-threshold -800` and `--phantom` (also over a `phantom` in `method_params`).
+An option given on the command line (or an argument given to `compute_roi_dose_file` in Python) always wins over the config file, including `--no-cascade`, `--hu-threshold -800` and `--phantom` (also over a `phantom` in `method_params`). The config gives either `"method"` or `"engine"` and `"time_model"`; the choice of the computation is one value: `-m`, or `--engine` with `--time-model`, replaces the whole choice of the config.
 
 #### Examples
 
@@ -150,6 +168,9 @@ radot dose spect.nii.gz -l labels.nii.gz --ct ct.nii.gz -m ldm --isotope Lu177 -
 
 # Voxel level: LDM dose rate image (Gy/h)
 radot dose spect.nii.gz --ct ct.nii.gz -m ldm --isotope Lu177 --dose-rate -o dose_rate.nii.gz
+
+# LDM ROI dose rates, integrated with an effective half-life per ROI (engine x time model, no preset)
+radot dose spect.nii.gz -l labels.nii.gz --ct ct.nii.gz --engine ldm --time-model teff --teff Liver:45.0 --teff Kidney_L:32.0
 ```
 
 ---
@@ -197,6 +218,11 @@ results = compute_roi_dose(image=spect, method="hanscheid2018", isotope="Lu177",
 # Voxel method with labels: ROI table and dose image
 results, dose_image = compute_roi_dose(image=spect, method="ldm", isotope="Lu177", labels=labels, ct_image=ct,
                                        labels_map={1: "Liver", 2: "Kidney_L"})
+
+# An engine x time model pair (method None)
+results = compute_roi_dose(image=spect, method=None, engine="ldm", time_model="teff", isotope="Lu177",
+                           labels=labels, ct_image=ct, labels_map={1: "Liver", 2: "Kidney_L"},
+                           teff_params={"Liver": 45.0, "Kidney_L": 32.0})
 ```
 
 ---

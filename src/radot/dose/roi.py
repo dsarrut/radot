@@ -13,7 +13,13 @@ from radot.db import OrganNotFoundError
 from radot.dose.engines import hanscheid2017_rate, ldm_rate, svalue_rate
 from radot.dose.models import log_teff_sources
 from radot.dose.presets import ROI_ENGINES, VOXEL_ENGINES
-from radot.dose.time_models import TEFF_TIME_MODELS, VOXEL_TIME_MODELS, kinetics_factor_s, time_factor_s
+from radot.dose.time_models import (
+    TEFF_TIME_MODELS,
+    VOXEL_TIME_MODELS,
+    kinetics_factor_s,
+    teff_method,
+    time_factor_s,
+)
 
 logger = logging.getLogger("radot")
 
@@ -167,15 +173,14 @@ def run_dose(
         if time_model == "tia":
             res["tia_mbq_s"] = a_mbq
             res["tia_mbq_h"] = a_mbq / 3600.0
-        elif time_model == "kinetics":
-            res["mean_dose_rate_gys"] = rate
+        else:
+            res["mean_dose_rate_gys"] = rate  # engine value: the dose rate at the acquisition time
+        if time_model == "kinetics":
             res.update(extra)
             se, tia = extra["tia_se_mbq_h"], extra["tia_mbq_h"]
             # part of the dose uncertainty from the TIA fit only (map and mass not included)
             res["mean_dose_fit_se_gy"] = None if se is None else res["mean_dose_gy"] * se / tia
-        elif time_model != "rate":
-            if engine == "map":
-                res["mean_dose_rate_gys"] = rate
+        elif time_model not in ("tia", "rate"):
             res["roi_teff_h"] = teff
         if unc_arr is not None:
             from radot.dose.rate_map import map_roi_uncertainty
@@ -186,8 +191,8 @@ def run_dose(
                 res["mean_dose_rate_map_se_gyh"] = None if rel is None else rel * res["mean_dose_rate_gyh"]
             else:
                 res["mean_dose_map_se_gy"] = None if rel is None else rel * res["mean_dose_gy"]
-        if engine == "map":
-            res["dose_engine"] = "map"
+        res["dose_engine"] = engine
+        res["time_model"] = time_model
         results[roi_name] = res
 
         if verbose or logger.isEnabledFor(logging.DEBUG):
@@ -212,7 +217,7 @@ def run_dose(
             (logger.info if verbose else logger.debug)("\n".join(lines))
 
     if time_model in TEFF_TIME_MODELS:
-        log_teff_sources(method.lower(), results.keys(), method_params, time_from_injection_h, isotope)
+        log_teff_sources(teff_method(method.lower(), time_model), results.keys(), method_params, time_from_injection_h, isotope)
     if dose_image is not None:
         return results, dose_image
     return results
