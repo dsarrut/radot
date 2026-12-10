@@ -86,57 +86,17 @@ def dose_ldm(
       (time_from_injection_h is then ignored)
     - returns 3D float numpy array of absorbed dose (in Gy) or dose rate (in Gy/h) per voxel
     """
-    from radot.db import get_cascade_energy_constant_mev
+    from radot.dose.engines import ldm_rate
+    from radot.dose.time_models import time_factor_s
+    from radot.stats import density_map_g_ml
 
     if tia and dose_rate:
         raise ValueError("Dose rate cannot be computed from a time-integrated activity image.")
-
-    # Get Delta_local in MeV (accounting for decay cascade if requested)
-    delta_local_mev, _ = get_cascade_energy_constant_mev(isotope, cascade=cascade)
-
-    # Convert MeV to Joules: 1 MeV = 1.60218e-13 Joules
-    # Since mass will be in grams, we scale by 1000 to convert Joules/g to Gy (Joules/kg):
-    # 1.60218e-13 * 1000 = 1.60218e-10
-    mev_to_joules_per_g = 1.60218e-10
-
-    # Compute density map (g/cm3 = g/mL) from Hounsfield Units (HU)
-    from radot.stats import density_map_g_ml
-
-    density_arr = density_map_g_ml(ct_arr, image_arr.shape)  # CT, else water with a WARNING
-
-    # Voxel mass in grams: Volume (mL) * Density (g/mL)
-    voxel_mass_g = voxel_volume_ml * density_arr
-
-    if dose_rate:
-        # Instantaneous Dose Rate (Gy/h) at the time of acquisition:
-        # activity (Bq) * Delta_local (MeV) * conversions (J/g/MeV) * 3600 (s/h) / mass (g)
-        dose_arr = (
-            image_arr * delta_local_mev * mev_to_joules_per_g * 3600.0
-        ) / voxel_mass_g
-    elif tia:
-        # Absorbed Dose (Gy) per voxel: TIA (Bq.s) * Delta_local (MeV) * conversions / mass (g)
-        dose_arr = (image_arr * delta_local_mev * mev_to_joules_per_g) / voxel_mass_g
-    else:
-        # Physical decay constant lambda = ln(2) / T_p (in hours)
-        t_p_h = get_physical_half_life_h(isotope)
-        decay_constant_h = np.log(2) / t_p_h
-
-        # Compute Time Integrated Activity (TIA) per voxel in Bq.s:
-        decay_constant_s = decay_constant_h / 3600.0
-        tia_arr = (
-            image_arr
-            * np.exp(decay_constant_h * time_from_injection_h)
-            / decay_constant_s
-        )
-
-        # Absorbed Dose (Gy) per voxel: TIA (Bq.s) * Delta_local (MeV) * conversions / mass (g)
-        dose_arr = (tia_arr * delta_local_mev * mev_to_joules_per_g) / voxel_mass_g
-
-    # Apply HU threshold if CT is present
-    if ct_arr is not None and hu_threshold is not None:
-        dose_arr[ct_arr < hu_threshold] = 0.0
-
-    return dose_arr
+    voxel_mass_g = voxel_volume_ml * density_map_g_ml(ct_arr, image_arr.shape)  # CT, else water + WARNING
+    rate = ldm_rate(np.asarray(image_arr, dtype=np.float64), voxel_mass_g, isotope, ct_arr, hu_threshold, cascade)
+    time_model = "tia" if tia else "rate" if dose_rate else "physical"
+    factor, _ = time_factor_s(time_model, "ldm", None, None, time_from_injection_h, isotope)
+    return rate * factor
 
 
 def dose_hanscheid2017(

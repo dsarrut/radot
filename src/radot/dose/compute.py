@@ -9,17 +9,19 @@ import SimpleITK as sitk
 from pathlib import Path
 
 from radot.meta import activity_at_acquisition_factor, get_decay_correction, get_time_from_injection_h
-from radot.dose.models import dose_ldm
+from radot.dose.engines import resolve_phantom
 from radot.dose.mtp import compute_roi_dose_mtp
-from radot.dose.rate_map import DOSE_RATE_MAP_METHODS, KINETICS_METHOD, dose_from_rate_map
-from radot.dose.strategies import (
-    DOSIMETRY_STRATEGIES,
+from radot.dose.presets import (
+    LISTED_METHODS,
+    METHOD_PRESETS,
     S_VALUE_METHODS,
-    resolve_phantom,
     TIA_METHODS,
     TIA_UNITS,
-    compute_dose_generic,
+    engine_and_time_model,
 )
+from radot.dose.rate_map import DOSE_RATE_MAP_METHODS, dose_from_rate_map
+from radot.dose.roi import run_dose
+from radot.dose.time_models import KINETICS_METHOD
 
 logger = logging.getLogger("radot")
 
@@ -64,15 +66,8 @@ def check_dosimetry_inputs(
     Returns the loaded labels map.
     """
     method_key = method.lower()
-    if (
-        method_key not in DOSIMETRY_STRATEGIES
-        and method_key != "ldm"
-        and method_key != "jackson2013"
-        and method_key != KINETICS_METHOD
-    ):
-        raise ValueError(
-            f"Dosimetry method '{method}' is not implemented yet. Available: {list(DOSIMETRY_STRATEGIES.keys()) + ['ldm', 'jackson2013']}"
-        )
+    if method_key not in METHOD_PRESETS and method_key != "jackson2013":
+        raise ValueError(f"Dosimetry method '{method}' is not implemented yet. Available: {LISTED_METHODS}")
 
     if not isotope:
         raise ValueError("Isotope is required.")
@@ -458,105 +453,25 @@ def compute_roi_dose(
             dose_rate_map_uncertainty=dose_rate_map_uncertainty,
         )
 
-    # 5. Extract 3D data and volumes
-    spacing = image.GetSpacing()
-    voxel_volume_ml = (spacing[0] * spacing[1] * spacing[2]) / 1000.0
-
-    image_arr = sitk.GetArrayFromImage(image)
-
-    if method_key == "ldm":
-        from radot.db import get_physical_half_life_h
-
-        t_p_h = get_physical_half_life_h(isotope)
-        ct_arr = sitk.GetArrayFromImage(ct_image) if ct_image is not None else None
-
-        # Call the dedicated ldm dosimetry function
-        dose_arr = dose_ldm(
-            image_arr=image_arr,
-            voxel_volume_ml=voxel_volume_ml,
-            time_from_injection_h=time_from_injection_h,
-            isotope=isotope,
-            ct_arr=ct_arr,
-            hu_threshold=-800.0 if hu_threshold is None else hu_threshold,
-            dose_rate=dose_rate,
-            cascade=cascade,
-            tia=is_tia,
-        )
-
-        # Create SimpleITK image matching activity image space
-        dose_image = sitk.GetImageFromArray(dose_arr.astype(np.float32))
-        dose_image.CopyInformation(image)
-        dose_image.SetMetaData("unit", "gy/h" if dose_rate else "gy")
-        dose_image.SetMetaData("modality", "dose")
-
-        if labels is None:
-            return dose_image
-
-        labels_arr = sitk.GetArrayFromImage(labels)
-
-        # Compute voxel mass array for region-absorbed dose aggregation
-        from radot.stats import density_map_g_ml
-
-        # the same density as dose_ldm (which logged the water fallback)
-        density_arr = density_map_g_ml(ct_arr if ct_image is not None else None, image_arr.shape, log=False)
-        voxel_mass_g = voxel_volume_ml * density_arr
-
-        results = {}
-        for label_val, roi_name in labels_map.items():
-            if rois and roi_name not in rois:
-                continue
-            mask = labels_arr == label_val
-            if not np.any(mask):
-                continue
-
-            roi_mass_g = np.sum(voxel_mass_g[mask])
-            mean_dose_gy = (
-                np.sum(dose_arr[mask] * voxel_mass_g[mask]) / roi_mass_g
-                if roi_mass_g > 0
-                else 0.0
-            )
-            roi_volume_ml = np.sum(mask) * voxel_volume_ml
-
-            if dose_rate:
-                results[roi_name] = {
-                    "mean_dose_rate_gyh": float(mean_dose_gy),
-                    "roi_mass_g": float(roi_mass_g),
-                    "roi_volume_ml": float(roi_volume_ml),
-                }
-            elif is_tia:
-                tia_mbq_s = float(np.sum(image_arr[mask]) / 1e6)
-                results[roi_name] = {
-                    "mean_dose_gy": float(mean_dose_gy),
-                    "roi_mass_g": float(roi_mass_g),
-                    "roi_volume_ml": float(roi_volume_ml),
-                    "tia_mbq_s": tia_mbq_s,
-                    "tia_mbq_h": tia_mbq_s / 3600.0,
-                }
-            else:
-                results[roi_name] = {
-                    "mean_dose_gy": float(mean_dose_gy),
-                    "roi_mass_g": float(roi_mass_g),
-                    "roi_volume_ml": float(roi_volume_ml),
-                    "roi_teff_h": float(t_p_h),
-                }
-        return results, dose_image
-
-    labels_arr = sitk.GetArrayFromImage(labels)
-    ct_arr = sitk.GetArrayFromImage(ct_image) if ct_image is not None else None
-
-    # Call the generic dosimetry pipeline
-    return compute_dose_generic(
-        image_arr=image_arr,
-        labels_arr=labels_arr,
-        isotope=isotope,
-        voxel_volume_ml=voxel_volume_ml,
-        time_from_injection_h=time_from_injection_h,
-        labels_map=labels_map,
-        ct_arr=ct_arr,
-        rois=rois,
-        method_params=method_params,
-        verbose=verbose,
+    # 5. Engine x time model (presets.py), one run over the ROIs (roi.py)
+    image_arr = sitk.GetArrayFromImage(image).astype(np.float64)  # float64 sums and products
+    engine, time_model = engine_and_time_model(method_key, is_tia, dose_rate, has_map=False)
+    return run_dose(
         method=method,
+        engine=engine,
+        time_model=time_model,
+        image=image,
+        image_arr=image_arr,
+        isotope=isotope,
+        time_from_injection_h=time_from_injection_h,
+        labels=labels,
+        labels_map=labels_map,
+        rois=rois,
+        ct_arr=sitk.GetArrayFromImage(ct_image) if ct_image is not None else None,
+        method_params=method_params,
+        hu_threshold=hu_threshold,
+        cascade=cascade,
+        verbose=verbose,
     )
 
 
