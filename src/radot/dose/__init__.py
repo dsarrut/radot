@@ -29,11 +29,15 @@ from radot.dose.mtp import (
     compute_roi_dose_mtp,
 )
 from radot.dose.presets import (
+    COMBINATIONS,
+    ENGINE_TIME_MODEL_PAIRS,
+    ENGINES,
     METHOD_PRESETS,
     S_VALUE_METHODS,
     TIA_UNITS,
     TIA_METHODS,
     engine_and_time_model,
+    resolve_method,
 )
 from radot.dose.time_models import TIME_MODELS, time_factor_s
 from radot.dose.engines import resolve_phantom

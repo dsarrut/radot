@@ -23,6 +23,13 @@ KINETICS_ACTIVITY_RTOL = 1e-3
 KINETICS_TIME_ATOL_H = 1e-3
 
 
+def teff_method(method: str, time_model: str) -> str:
+    """Name under which the Teff of a ROI is resolved (resolve_teff_h: its default, its messages): the time
+    model hanscheid2018 has its default (2t) with any engine; teff keeps the method (hanscheid2017: T½
+    physical by default; madsen2018 and the engine × time model pairs: no default)."""
+    return "hanscheid2018" if time_model == "hanscheid2018" else method
+
+
 def time_factor_s(
     time_model: str,
     method: str,
@@ -40,7 +47,7 @@ def time_factor_s(
     if time_model == "physical":
         teff = get_physical_half_life_h(isotope)
     elif time_model in TEFF_TIME_MODELS:
-        teff, _ = resolve_teff_h(method, roi_name, method_params, time_from_injection_h, isotope)
+        teff, _ = resolve_teff_h(teff_method(method, time_model), roi_name, method_params, time_from_injection_h, isotope)
         if time_model == "hanscheid2018":
             return teff * 3600.0 / ln2, float(teff)
     else:

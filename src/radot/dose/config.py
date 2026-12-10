@@ -15,6 +15,8 @@ DOSE_CONFIG_KEYS = (
     "labels_path",
     "ct_path",
     "method",
+    "engine",
+    "time_model",
     "isotope",
     "total_activity_mbq",
     "rois",
@@ -29,6 +31,9 @@ DOSE_CONFIG_KEYS = (
     "kinetics_path",
     "dose_rate_map_uncertainty_path",
 )
+
+# The choice of the computation: a method (preset), or an engine and a time model
+CHOICE_KEYS = ("method", "engine", "time_model")
 
 
 def merge_dose_config(
@@ -48,6 +53,10 @@ def merge_dose_config(
         raise ValueError(f"merge_dose_config: unknown keys {sorted(unknown)}")
     merged: Dict[str, Any] = {}
     sources: Dict[str, str] = {}
+    if any(given.get(k) is not None for k in CHOICE_KEYS):
+        # the choice of the computation is one value: an explicit method, or engine and time model,
+        # replaces the whole choice of the config (a config method never mixes with an explicit engine)
+        cfg = {k: v for k, v in cfg.items() if k not in CHOICE_KEYS}
     for key in DOSE_CONFIG_KEYS:
         if given.get(key) is not None:
             merged[key], sources[key] = given[key], given_source
@@ -161,6 +170,10 @@ def load_dose_config(
     method = raw_data.get("method") or raw_data.get("model")
     if method is not None:
         res["method"] = str(method)
+    # Or an engine and a time model (presets.resolve_method)
+    for key in ("engine", "time_model"):
+        if raw_data.get(key) is not None:
+            res[key] = str(raw_data[key])
 
     # Radionuclide / Isotope
     isotope = raw_data.get("isotope") or raw_data.get("radionuclide")
