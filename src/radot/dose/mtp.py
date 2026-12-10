@@ -558,6 +558,8 @@ def compute_roi_dose_mtp(
             "activities_mbq": roi_acts_mbq,
             "times_h": times_h,
             "fit_params": fit_params,
+            "dose_engine": "svalue",
+            "time_model": "jackson2013",  # its own fit of the time points (not a time model of time_models.py)
         }
 
         if verbose or logger.isEnabledFor(logging.DEBUG):

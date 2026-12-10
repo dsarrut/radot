@@ -674,68 +674,48 @@ def dicom_list(folder_path):
 
 @main.command(name="dose-list")
 def dose_list():
-    """List available dosimetry methods."""
+    """List the dose methods: each is a dose-rate engine x a time model."""
     import sys
+    from radot.dose.presets import COMBINATIONS, ENGINE_TIME_MODEL_PAIRS, ENGINES, METHOD_PRESETS
+    from radot.dose.roi import ENGINE_FORMULA, TIME_FORMULA
+    from radot.dose.time_models import TIME_MODELS
 
-    sys.stdout.write("Available dosimetry methods:\n")
-    sys.stdout.write(
-        "  - hanscheid2017: Hanscheid 2017 method (0.125 scaling factor, specific to Lu177)\n"
-    )
-    sys.stdout.write(
-        "                   Equation: Dose = 0.125 * C_mean * 2^(t/T_eff) * T_eff\n"
-    )
-    sys.stdout.write(
-        "  - hanscheid2018: Hanscheid 2018 method (uses OpenDose S-value database for phantom-specific regional dosimetry)\n"
-    )
-    sys.stdout.write(
-        "                   Equation: Dose = A(t) * Teff / ln2 * S / mass_scaling (Teff = 2t by default; mass_scaling = patient / phantom mass)\n"
-    )
-    sys.stdout.write(
-        "  - madsen2018: Madsen 2018 method (uses OpenDose S-value database for phantom-specific regional dosimetry and effective half-life)\n"
-    )
-    sys.stdout.write(
-        "                Equation: Dose = A(t) * exp(k t) / k * S / mass_scaling (k = ln2 / Teff)\n"
-    )
-    sys.stdout.write(
-        "  - ldm: Local Deposition Model (3D voxel-level physical deposition dosimetry using non-penetrating decay emissions)\n"
-    )
-    sys.stdout.write(
-        "         Equation: Dose = (TIA * Delta_local * 1.60218e-10) / mass\n"
-    )
-    sys.stdout.write(
-        "         Supports computing instantaneous dose rate (in Gy/h) when --dose-rate is set:\n"
-    )
-    sys.stdout.write(
-        "         Equation: Dose Rate = (Activity * Delta_local * 1.60218e-10 * 3600) / mass\n"
-    )
-    sys.stdout.write(
-        "  - svalue: S-value method on a time-integrated activity (TIA) image (unit bqs or bqsml, OpenDose S-values)\n"
-    )
-    sys.stdout.write("            Equation: Dose = TIA * S / mass_scaling\n")
-    sys.stdout.write(
-        "         Note: ldm also accepts a TIA image (no time point, no Teff needed)\n"
-    )
-    sys.stdout.write(
-        "  - jackson2013: Jackson 2013 3-timepoint method (multi-timepoint analytical tri-exponential clearance model with OpenDose S-values)\n"
-    )
-    sys.stdout.write(
-        "                 Equation: Dose = (TIA / 1e6) * (S / mass_scaling) / 1000\n"
-    )
-    sys.stdout.write(
-        "                 Fits decay-corrected biological clearance: A_bio(t) = A1*e^(k1*t) + A2*e^(k2*t) + A3*e^(k3*t)\n"
-    )
-    sys.stdout.write(
-        "Option --dose-rate-map: external dose-rate image (e.g. OpenGATE) replacing the S-value / local deposition\n"
-    )
-    sys.stdout.write(
-        "         hanscheid2018: Dose = Ddot(t) * Teff / ln2 (Teff = 2t by default)\n"
-        "         madsen2018:    Dose = Ddot(t) * exp(k t) / k\n"
-        "         ldm:           Dose = Ddot(t) * exp(lambda t) / lambda (physical decay)\n"
-        "         svalue, ldm on a TIA image: Dose = map * TIA / map activity\n"
-        "         --kinetics tia_rois.json (hybrid): Dose = Ddot(t) * TIA / A(t) per ROI (TIA from the table)\n"
-        "         Ddot(t) = map * (image total activity) / (map activity)\n"
-        "         --dose-rate-map-uncertainty unc.mhd: ROI statistical uncertainty of the map (map_unc_rel)\n"
-    )
+    engine_notes = {
+        "svalue": "organ level, OpenDose self S-value, mass scaled (phantom: --phantom or sidecar sex)",
+        "hanscheid2017": "organ level, empirical constant 0.125, Lu177 only; C = mean concentration (MBq/mL)",
+        "ldm": "voxel level, local deposition of the non-penetrating emissions (--cascade, --hu-threshold)",
+        "map": "voxel level, external Monte Carlo dose-rate map (--dose-rate-map)",
+    }
+    time_notes = {
+        "tia": "time-integrated activity image (unit bqs, bqsml)",
+        "physical": "physical decay only, Teff = T1/2 physical",
+        "hanscheid2018": "one time point, Teff given (--teff), else 2t",
+        "teff": "one time point, mono-exponential, Teff given (--teff); hanscheid2017: T1/2 physical by default",
+        "kinetics": "ROI TIA of a radot integrate table at a time point of the map (--kinetics)",
+        "rate": "dose rate at the acquisition time, in Gy/h (as --dose-rate)",
+    }
+    w = sys.stdout.write
+    w("Dose per ROI: D = Ddot(t) * f, a dose-rate engine (Ddot, Gy/s) x a time model (f, s).\n\n")
+    w("Methods (-m), presets of an engine and a time model:\n")
+    for m, (e, t) in METHOD_PRESETS.items():
+        note = " (set by --kinetics, with --dose-rate-map)" if m == "kinetics" else ""
+        w(f"  {m:<15} {e:<14} x {t}{note}\n")
+    w(f"  {'jackson2013':<15} {'svalue':<14} x its own tri-exponential fit of 3 time points\n")
+    w("  With --dose-rate-map, the engine is map; with a TIA image, the time model is tia (svalue, ldm);\n"
+      "  with --dose-rate (ldm, or a map), it is rate.\n\n")
+    w("Engines (--engine):\n")
+    for e in ENGINES:
+        w(f"  {e:<15} Ddot = {ENGINE_FORMULA[e]}\n  {'':<15} {engine_notes[e]}\n")
+    w("\nTime models (--time-model):\n")
+    for t in TIME_MODELS:
+        w(f"  {t:<15} f = {TIME_FORMULA[t]}\n  {'':<15} {time_notes[t]}\n")
+    w("\nEngine x time model pairs (--engine E --time-model T, instead of -m):\n")
+    for e in ENGINES:
+        items = []
+        for (pe, t), (name, rate) in ENGINE_TIME_MODEL_PAIRS.items():
+            if pe == e:
+                items.append(t if name in COMBINATIONS else f"{t} (= {name}{' --dose-rate' if rate else ''})")
+        w(f"  {e:<15} {', '.join(items)}\n")
 
 
 @main.command(name="dose")
@@ -767,7 +747,20 @@ def dose_list():
     "-m",
     "--method",
     required=False,
-    help="Dosimetry model / method (e.g. madsen2018).",
+    help="Dosimetry method, a preset engine x time model (e.g. madsen2018). See radot dose-list.",
+)
+@click.option(
+    "--engine",
+    required=False,
+    help="Instead of -m, with --time-model: the dose-rate engine (svalue, hanscheid2017, ldm, map). "
+    "See radot dose-list.",
+)
+@click.option(
+    "--time-model",
+    "time_model",
+    required=False,
+    help="Instead of -m, with --engine: the time model (tia, physical, hanscheid2018, teff, kinetics, "
+    "rate). See radot dose-list.",
 )
 @click.option(
     "--isotope",
@@ -885,6 +878,8 @@ def dose(
     dose_rate_map_activity,
     kinetics_path,
     dose_rate_map_uncertainty_path,
+    engine,
+    time_model,
 ):
     """Compute absorbed doses for specified regions of interest (ROI)."""
     from radot.dose import compute_roi_dose_file, load_dose_config
@@ -966,6 +961,8 @@ def dose(
         "labels_path": labels_path,
         "ct_path": ct_path,
         "method": method,
+        "engine": engine,
+        "time_model": time_model,
         "isotope": isotope,
         "total_activity_mbq": total_activity,
         "rois": rois_list,
@@ -986,7 +983,8 @@ def dose(
     image_path, labels_path, ct_path = merged["image_path"], merged["labels_path"], merged["ct_path"]
     method, isotope, output_path = merged["method"], merged["isotope"], merged["output_path"]
     method_params = merged["method_params"]
-    if merged["kinetics_path"] is not None:
+    engine, time_model = merged["engine"], merged["time_model"]
+    if merged["kinetics_path"] is not None and engine is None and time_model is None:
         # --kinetics is the time integration: the method is 'kinetics' (given or not), no other
         if method is not None and method.lower() != "kinetics":
             raise click.UsageError(f"--kinetics sets the time integration: remove -m {method}.")
@@ -995,10 +993,17 @@ def dose(
         raise click.UsageError(
             "Missing required activity image path (provide via argument or config file)."
         )
-    if not method:
-        raise click.UsageError("Missing option '-m' / '--method'.")
+    if not method and engine is None and time_model is None:
+        raise click.UsageError("Missing option '-m' / '--method' (or --engine and --time-model).")
+    try:
+        from radot.dose.presets import resolve_method
 
-    method_key = method.lower()
+        method_key = resolve_method(
+            method, engine, time_model, has_map=merged["dose_rate_map_path"] is not None,
+            dose_rate=merged["dose_rate"],
+        )[0].lower()
+    except ValueError as e:
+        raise click.UsageError(str(e))
     has_tp_labels = False
     if timepoints and isinstance(timepoints, (list, tuple)):
         has_tp_labels = any(
@@ -1017,6 +1022,8 @@ def dose(
             image_path=image_path,
             labels_path=labels_path,
             method=method,
+            engine=engine,
+            time_model=time_model,
             isotope=isotope,
             ct_path=ct_path,
             total_activity_mbq=merged["total_activity_mbq"],
