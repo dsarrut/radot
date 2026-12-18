@@ -684,16 +684,12 @@ def test_dose_list_command():
 
     result = runner.invoke(main, ["dose-list"])
     assert result.exit_code == 0
-    assert "hanscheid2017" in result.output
-    assert "Hanscheid 2017 method" in result.output
-    assert "Equation: Dose = 0.125 * " in result.output
-    assert "hanscheid2018" in result.output
-    assert "uses OpenDose S-value database" in result.output
-    assert "Equation: Dose = A(t) * Teff / ln2 * S / mass_scaling" in result.output
-    assert "ldm" in result.output
-    assert "Local Deposition Model" in result.output
-    assert "Equation: Dose = (TIA * Delta_local * " in result.output
-    assert "Equation: Dose Rate = (Activity * Delta_local * " in result.output
+    for name in ("hanscheid2017", "hanscheid2018", "madsen2018", "svalue", "ldm", "jackson2013", "kinetics"):
+        assert name in result.output
+    assert "Ddot = 0.125 * ln2 * C / 3600" in result.output
+    assert "Ddot = A * S / mass_scaling / 1000" in result.output
+    assert "f = Teff * 3600 / ln2" in result.output
+    assert "Local deposition" in result.output or "local deposition" in result.output
 
 
 def test_mutually_exclusive_verbose_quiet(tmp_path):

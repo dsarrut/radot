@@ -12,16 +12,18 @@ from radot.meta import activity_at_acquisition_factor, get_decay_correction, get
 from radot.dose.engines import resolve_phantom
 from radot.dose.mtp import compute_roi_dose_mtp
 from radot.dose.presets import (
+    COMBINATIONS,
     LISTED_METHODS,
     METHOD_PRESETS,
     S_VALUE_METHODS,
     TIA_METHODS,
     TIA_UNITS,
     engine_and_time_model,
+    resolve_method,
 )
 from radot.dose.rate_map import DOSE_RATE_MAP_METHODS, dose_from_rate_map
 from radot.dose.roi import run_dose
-from radot.dose.time_models import KINETICS_METHOD
+from radot.dose.time_models import KINETICS_METHOD, TEFF_TIME_MODELS
 
 logger = logging.getLogger("radot")
 
@@ -66,7 +68,7 @@ def check_dosimetry_inputs(
     Returns the loaded labels map.
     """
     method_key = method.lower()
-    if method_key not in METHOD_PRESETS and method_key != "jackson2013":
+    if method_key not in METHOD_PRESETS and method_key not in COMBINATIONS and method_key != "jackson2013":
         raise ValueError(f"Dosimetry method '{method}' is not implemented yet. Available: {LISTED_METHODS}")
 
     if not isotope:
@@ -160,12 +162,13 @@ def check_unused_options(
 ) -> None:
     """An option that the chosen computation does not use is an error (it would be ignored silently)."""
     m = method.lower()
-    ldm_voxel = m == "ldm" and not dose_rate_map and not multi_tp
+    engine, time_model = METHOD_PRESETS.get(m) or COMBINATIONS.get(m) or (None, None)
+    ldm_voxel = engine == "ldm" and not dose_rate_map and not multi_tp
     unused = []
     if cascade and not ldm_voxel:
-        unused.append("cascade (only ldm without a dose-rate map)")
+        unused.append("cascade (only ldm, or the ldm engine, without a dose-rate map)")
     if hu_threshold is not None and not ldm_voxel:
-        unused.append("hu_threshold (only ldm without a dose-rate map)")
+        unused.append("hu_threshold (only ldm, or the ldm engine, without a dose-rate map)")
     if dose_rate and not (dose_rate_map or (m == "ldm" and not multi_tp)):
         unused.append("dose_rate (only ldm, or a dose-rate map)")
     if dose_rate_map_uncertainty and (not dose_rate_map or multi_tp):
@@ -175,9 +178,10 @@ def check_unused_options(
     if multi_tp and resample not in (None, "like_labels"):
         unused.append(f"resample '{resample}' (multiple time points: like_labels only)")
     teff_rois = [r for r, v in (method_params or {}).items() if isinstance(v, dict) and "teff" in v]
-    if teff_rois and (multi_tp or m not in TEFF_METHODS):
+    if teff_rois and (multi_tp or time_model not in TEFF_TIME_MODELS):
         unused.append(
-            f"teff for {', '.join(teff_rois)} (only {', '.join(TEFF_METHODS)}, single time point)"
+            f"teff for {', '.join(teff_rois)} (only {', '.join(TEFF_METHODS)}, or the time models "
+            f"{', '.join(TEFF_TIME_MODELS)}, single time point)"
         )
     if unused:
         where = "multiple time points" if multi_tp else f"method '{m}'"
@@ -209,9 +213,13 @@ def compute_roi_dose(
     dose_rate_map_activity_mbq: Optional[float] = None,
     kinetics: Optional[Any] = None,
     dose_rate_map_uncertainty: Optional[Any] = None,
+    engine: Optional[str] = None,
+    time_model: Optional[str] = None,
 ) -> Any:
     """
     Computes average/voxel absorbed doses for specified regions of interest.
+    The computation is a method (a preset: hanscheid2018, ldm, ...) or an engine and a time model (both,
+    method None; presets.resolve_method, docs 6a).
     With dose_rate_map (an external Monte Carlo dose-rate image), the map replaces the S-value
     or the local deposition and the method selects the time integration (see dose_from_rate_map).
     With kinetics (a radot integrate table, path or dict; method 'kinetics', needs the map): hybrid,
@@ -221,6 +229,11 @@ def compute_roi_dose(
     """
     rois = list(rois) if rois else None  # an empty ROI list is no filter: all the ROIs
     has_map = dose_rate_map is not None or dose_rate_map_path is not None
+    if (engine is not None or time_model is not None) and isinstance(image, (list, tuple)):
+        raise ValueError("Multiple time points: method jackson2013 only, not an engine and a time model.")
+    method, dose_rate, want_tia = resolve_method(method, engine, time_model, has_map, dose_rate)
+    if not method:
+        raise ValueError("No dose method: give a method (-m), or an engine and a time model.")
     if kinetics is not None and method.lower() != KINETICS_METHOD:
         raise ValueError(f"--kinetics sets the time integration: method '{method}' cannot be used with it.")
     if method.lower() == KINETICS_METHOD:
@@ -354,6 +367,8 @@ def compute_roi_dose(
                     "CT image grid does not match activity image grid. Please resample CT first."
                 )
 
+    if labels is None and method_key != "ldm":
+        raise ValueError(f"Method '{method}' gives ROI doses: it needs a label image (labels).")
     # Requested ROIs must be in the label image
     if rois and labels is None:
         raise ValueError("rois needs a label image (labels).")
@@ -372,6 +387,14 @@ def compute_roi_dose(
         raise ValueError("Image unit is not specified and was not found in metadata.")
 
     is_tia = unit.lower() in TIA_UNITS
+    if want_tia is not None and want_tia != is_tia:
+        # an explicit time model is never replaced by the image unit
+        raise ValueError(
+            f"The time model '{time_model}' needs "
+            + (f"a time-integrated activity image (unit {' or '.join(TIA_UNITS)})" if want_tia
+               else "an activity image at one time point, not a time-integrated activity")
+            + f": the image unit is '{unit}'."
+        )
     if is_tia and method_key not in TIA_METHODS:
         raise ValueError(
             f"Method '{method}' cannot be used with a time-integrated activity image "

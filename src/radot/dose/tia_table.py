@@ -202,6 +202,8 @@ def compute_roi_dose_tia_table(
             "tia_mbq_h": tia_mbq_s / 3600.0,
             "tia_se_mbq_h": se_h,
             "tia_model": entry.get("model"),
+            "dose_engine": "svalue",
+            "time_model": "tia",
         }
         msg = (
             f"ROI '{roi}': TIA {tia_mbq_s / 3600.0:.4g} MBq.h ({entry.get('model')}), OpenDose organ '{organ}' "
